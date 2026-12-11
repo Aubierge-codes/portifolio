@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://portifolio-sigma-ashy-51.vercel.app/sitemap.xml
