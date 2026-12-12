@@ -116,11 +116,11 @@ for (const k in CHAPTERS) {
 function layoutRoad() {
   const W = road.clientWidth, wide = W >= 700;
   const rw = parseFloat(getComputedStyle(road).getPropertyValue('--rw')) || 56;
-  // structure after mukiza.tech: one road down the left, every stop's card on its right
-  const cx = rw / 2 + (wide ? 22 : 6);               // the road's centre line
-  const amp = wide ? 12 : 4;                         // a gentle sway, so it still feels like a road
+  // the road runs down the middle on wide screens (cards take turns on each side), down the left on phones
+  const cx = wide ? W / 2 : rw / 2 + 6;              // the road's centre line
+  const amp = wide ? Math.min(40, W * 0.035) : 4;    // a gentle sway toward each card
   const tie = wide ? 46 : 18;                        // length of the link from road to card
-  const cardW = Math.round(W - cx - amp - rw / 2 - tie);
+  const cardW = wide ? Math.round(W / 2 - amp - rw / 2 - tie - 6) : Math.round(W - cx - rw / 2 - tie);
   let y = wide ? 90 : 40;
   const bottom = { left: 0, right: 0 };
   stops = [];
@@ -136,18 +136,18 @@ function layoutRoad() {
       sign(chapter, top);
       y = top + (wide ? 60 : 50);
     }
-    const side = 'right';
+    const side = wide ? (i % 2 === 0 ? 'right' : 'left') : 'right';
     c.style.width = cardW + 'px';
     const h = c.offsetHeight;
     y = Math.max(y, bottom[side] + 34);              // never overlap the card above on the same side
-    const sx = cx + (i % 2 ? amp : -amp);
+    const sx = wide ? cx + (side === 'right' ? amp : -amp) : cx + (i % 2 ? amp : -amp);
     const cardX = side === 'right' ? sx + rw / 2 + tie : sx - rw / 2 - tie - cardW;
     c.style.left = cardX + 'px'; c.style.top = y + 'px';
     c.dataset.side = side;
     const sy = y + Math.min(h / 2, 46);
     stops.push({ x: sx, y: sy, card: c, tx: side === 'right' ? cardX : cardX + cardW });
     bottom[side] = y + h;
-    y += h + (wide ? 44 : 34);
+    y += wide ? Math.max(120, h * 0.6) : h + 34;
   });
   const endY = Math.max(bottom.left, bottom.right) + (wide ? 50 : 34);
   sign('end', endY);
