@@ -131,7 +131,7 @@
   document.addEventListener('pointerleave', () => buddy.classList.remove('on'));
   addEventListener('pointerdown', e => {
     const near = Math.hypot(e.clientX - bx, e.clientY - by);
-    if (near < 22) { window.openGuide ? window.openGuide() : guideNext(); return; }   // a tap right on it opens the guide
+    if (near < 22) { guideNext(); return; }                         // a tap right on it: it leads the way
     if (near < 70) {
       buddy.classList.remove('hop'); void buddy.offsetWidth; buddy.classList.add('hop', 'wow');
       bvx += (bx - e.clientX) * 0.6 + face * -6; bvy -= 4;           // startled, it leaps away
@@ -153,7 +153,7 @@
   window.buddySay = say;
   const tint = c => buddy.style.setProperty('--buddy', c);
   const PLACES = [
-    { el: document.querySelector('.hero'), c: '#722f37', tip: 'Muraho! Lost? Click me and I’ll guide you.' },
+    { el: document.querySelector('.hero'), c: '#722f37', tip: 'Muraho! I’m your guide. Hover anything and I’ll explain it.' },
     { el: document.getElementById('work'), c: '#8a3a44', tip: 'This road runs oldest to newest. Hover a stop and I’ll tell you its name.' },
     { el: document.getElementById('about'), c: '#5b2430', tip: 'Here’s who she is, and the awards she has won.' },
     { el: document.getElementById('stage'), c: '#111111', tip: 'On stage: pitches and live demos, like Rwanda Mining Week.' },
@@ -175,21 +175,52 @@
     const i = PLACES.findIndex(p => { const r = p.el.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; });
     if (i !== -1 && i !== here) { here = i; tint(PLACES[i].c); if (m.on) say(PLACES[i].tip); }
   }, { passive: true });
-  // on the road it wears each project's colour and calls out its name
+  // whatever you hover, it explains; on the road it also wears each project's colour
+  const txt = el => (el ? el.textContent : '').replace(/\s+/g, ' ').trim();
+  const short = (t, n = 110) => t.length > n ? t.slice(0, t.lastIndexOf(' ', n)) + '…' : t;
+  const NAV = { '#work': 'Jump to the road: all her projects, oldest first.', '#about': 'Who she is, and the awards she has won.', '#stage': 'Where she pitches and demos her work.', '#contact': 'How to reach her.', '#top': 'Back to the top.' };
+  const RULES = [
+    ['.mark', () => 'Her logo. Click it to go back to the top.'],
+    ['[data-search]', () => 'Search: jump to any project or section. Shortcut: Ctrl K.'],
+    ['#theme', () => 'Switch between light and dark.'],
+    ['nav a[href^="#"]', el => NAV[el.getAttribute('href')]],
+    ['.road-filter button, .road-filter [data-filter]', el => /every/i.test(txt(el)) ? 'Show every stop on the road.' : `Show only her ${txt(el)} projects.`],
+    ['.sign', el => `A chapter sign: ${txt(el).toLowerCase()}.`],
+    ['.projects .links a', el => /live/i.test(txt(el)) ? 'Open the live site.' : /code|frontend|backend/i.test(txt(el)) ? `See the ${txt(el).replace(/\s*↗/, '')} on GitHub.` : `Open ${txt(el)}.`],
+    ['.projects [data-detail]', el => `Read the full story of ${txt(el.closest('li').querySelector('.name'))}.`],
+    ['.projects .tech', el => `${txt(el)}: one of the tools behind this project.`],
+    ['.projects .when', () => 'When she built it.'],
+    ['.projects > li', li => { const n = txt(li.querySelector('.name')), w = txt(li.querySelector('.when')), d = txt(li.querySelector('.desc')); return `${n}${w ? ` (${w})` : ''}: ${short(d)}`; }],
+    ['.awards [data-detail], .stage [data-detail]', el => `Open the story of the project behind it.`],
+    ['.awards li', li => `${txt(li.querySelector('span'))}: ${short(txt(li).replace(txt(li.querySelector('span')), '').replace(txt(li.querySelector('button')), ''))}`],
+    ['.stage > li', li => `${txt(li.querySelector('.st-what'))}: ${short(txt(li.querySelector('.st-how')))}`],
+    ['.beliefs li', li => `Belief ${[...li.parentElement.children].indexOf(li) + 1} of 6: “${txt(li)}”`],
+    ['#toolbox .pill, .tools .pill.tech', el => `${txt(el)}: one of the tools she builds with.`],
+    ['#stage .tools .pill', el => `A people skill: ${txt(el)}.`],
+    ['a[href^="mailto:"]', () => 'Write her an email. It’s the fastest way to reach her.'],
+    ['[data-copy]', () => 'Copy her email address.'],
+    ['.social.gh', () => 'Her code on GitHub.'],
+    ['.social.li', () => 'Her LinkedIn profile.'],
+    ['.portrait', () => 'That’s Aubierge! A developer from Kigali.'],
+    ['.tag .pill', el => txt(el) + '.'],
+    ['h2, h3.sub', el => { const p = PLACES.find(p => p.el.contains(el)); return p ? p.tip : txt(el); }],
+  ];
+  let lastExplained = null;
   document.addEventListener('pointerover', e => {
-    const li = e.target.closest && e.target.closest('.projects > li');
-    if (li) {
-      const fill = li.querySelector('.ico svg rect[fill^="#"]');
-      tint(fill ? fill.getAttribute('fill') : '#722f37');
-      const name = li.querySelector('.name')?.textContent.trim(), when = li.querySelector('.when')?.textContent.trim();
-      say(when ? `${name}, ${when}` : name, 2200);
-      return;
-    }
-    const tool = e.target.closest && e.target.closest('.tech svg[style], .tech');
-    const brand = tool && tool.querySelector ? (tool.querySelector('svg')?.style.getPropertyValue('--brand')) : '';
+    const t = e.target; if (!t.closest) return;
+    // colour
+    const li = t.closest('.projects > li');
+    if (li) { const fill = li.querySelector('.ico svg rect[fill^="#"]'); tint(fill ? fill.getAttribute('fill') : '#722f37'); }
+    const brand = t.closest('.tech')?.querySelector('svg')?.style.getPropertyValue('--brand');
     if (brand) tint(brand.trim());
+    // explanation: the most specific thing under the pointer wins
+    for (const [sel, fn] of RULES) {
+      const el = t.closest(sel);
+      if (el) { if (el !== lastExplained) { lastExplained = el; const msg = fn(el); if (msg) say(msg, Math.min(5200, 1800 + msg.length * 28)); } return; }
+    }
   });
   document.addEventListener('pointerout', e => {
+    if (lastExplained && !(e.relatedTarget && lastExplained.contains(e.relatedTarget))) lastExplained = null;
     if (e.target.closest && e.target.closest('.projects > li') && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.projects > li'))) tint(PLACES[here]?.c || '#722f37');
   });
   // a first hello, and the search shortcut once they've looked around
