@@ -700,3 +700,21 @@ html { scrollbar-width: thin; scrollbar-color: #722f37 transparent; }
 #search-list .tech-icons svg { width: 14px; height: 14px; fill: currentColor; opacity: .7; }
 #search-list li[aria-selected="true"] .tech-icons svg { opacity: 1; }
 @media (max-width: 520px) { .tech { font-size: 11px; padding: 2px 8px 2px 6px; } #search-list li small.tech-icons { display: none; } }
+
+/* ---------- headings in Bricolage Grotesque; body text stays Outfit ---------- */
+:root { --head: "Bricolage Grotesque", "Outfit", system-ui, sans-serif; }
+h1, h2, h3, .projects .name, .st-head h3, .st-statement, .st-marquee span, .stage .st-what, .loader .word {
+  font-family: var(--head);
+  font-optical-sizing: auto;
+}
+h1, h2 { letter-spacing: -.035em; }
+.projects .name { font-weight: 700; letter-spacing: -.02em; }
+.st-head h3 { font-weight: 700; }
+.st-statement { font-weight: 800; letter-spacing: -.03em; }
+
+/* ---------- github and linkedin buttons with their logos ---------- */
+.btn.social { display: inline-flex; align-items: center; gap: 8px; }
+.btn.social svg { width: 16px; height: 16px; fill: currentColor; flex: none; transition: fill .2s; }
+.btn.social.gh:hover svg { fill: #181717; }
+.btn.social.li:hover svg { fill: #0A66C2; }
+[data-theme="dark"] .btn.social.gh:hover svg { fill: #fff; }
