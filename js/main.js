@@ -107,10 +107,11 @@ for (const k in CHAPTERS) {
 function layoutRoad() {
   const W = road.clientWidth, wide = W >= 700;
   const rw = parseFloat(getComputedStyle(road).getPropertyValue('--rw')) || 56;
-  const cx = wide ? W / 2 : rw / 2 + 6;              // the road's centre line
-  const amp = wide ? Math.min(70, W * 0.06) : 4;     // how far it sways toward each project
-  const tie = wide ? 58 : 18;                        // length of the link from road to card
-  const cardW = wide ? Math.round(W / 2 - amp - rw / 2 - tie - 6) : Math.round(W - cx - rw / 2 - tie);
+  // structure after mukiza.tech: one road down the left, every stop's card on its right
+  const cx = rw / 2 + (wide ? 22 : 6);               // the road's centre line
+  const amp = wide ? 12 : 4;                         // a gentle sway, so it still feels like a road
+  const tie = wide ? 46 : 18;                        // length of the link from road to card
+  const cardW = Math.round(W - cx - amp - rw / 2 - tie);
   let y = wide ? 90 : 40;
   const bottom = { left: 0, right: 0 };
   stops = [];
@@ -126,18 +127,18 @@ function layoutRoad() {
       sign(chapter, top);
       y = top + (wide ? 60 : 50);
     }
-    const side = wide ? (i % 2 === 0 ? 'right' : 'left') : 'right';
+    const side = 'right';
     c.style.width = cardW + 'px';
     const h = c.offsetHeight;
     y = Math.max(y, bottom[side] + 34);              // never overlap the card above on the same side
-    const sx = wide ? cx + (side === 'right' ? amp : -amp) : cx + (i % 2 ? amp : -amp);
+    const sx = cx + (i % 2 ? amp : -amp);
     const cardX = side === 'right' ? sx + rw / 2 + tie : sx - rw / 2 - tie - cardW;
     c.style.left = cardX + 'px'; c.style.top = y + 'px';
     c.dataset.side = side;
     const sy = y + Math.min(h / 2, 46);
     stops.push({ x: sx, y: sy, card: c, tx: side === 'right' ? cardX : cardX + cardW });
     bottom[side] = y + h;
-    y += wide ? Math.max(110, h * 0.55) : h + 34;
+    y += h + (wide ? 44 : 34);
   });
   const endY = Math.max(bottom.left, bottom.right) + (wide ? 50 : 34);
   sign('end', endY);
@@ -343,6 +344,60 @@ const storyIds = cards.filter(c => STORIES[c.dataset.id]).map(c => c.dataset.id)
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let hashBefore = '';
 
+// ---------- kinetic type, only inside the story cards ----------
+// her own lines, one closes each story
+const STATEMENTS = ['I build things that matter.', 'From ideas to engineered experiences.', 'Technology should create opportunity.', 'Rooted in curiosity. Driven by innovation.', 'Let your story find its people.'];
+// letters inside word boxes: words never break mid-way, and each word masks its letters as they rise
+function letters(text, accentLast = false) {
+  let n = 0; const ws = String(text).split(' ');
+  return ws.map((w, wi) => `<span class="w${accentLast && wi === ws.length - 1 ? ' acc' : ''}" aria-hidden="true">${[...w].map(ch => `<span class="ch" style="--i:${n++}">${esc(ch)}</span>`).join('')}</span>`).join(' ');
+}
+const words = text => String(text).split(' ').map((w, i) => `<span class="wd" aria-hidden="true" style="--i:${i}">${esc(w)}</span>`).join(' ');
+
+let storyIO = null;
+function kinetic() {
+  storyIO && storyIO.disconnect();
+  storyBox.classList.remove('play');
+  if (reduce) { storyBox.classList.add('still'); return; }
+  void storyBox.offsetWidth;                                   // restart the entrance for this story
+  requestAnimationFrame(() => storyBox.classList.add('play'));
+  // each part arrives the first time it scrolls into the card's view
+  storyIO = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('on'); storyIO.unobserve(e.target); }
+  }), { root: storyBox, threshold: 0.3 });
+  storyBox.querySelectorAll('.st-steps li, .st-statement, .st-stack, .st-links, .st-people, .st-note').forEach(el => storyIO.observe(el));
+  storyScroll();
+}
+// everything tied to how far down the card you are
+function storyScroll() {
+  const y = storyBox.scrollTop, max = storyBox.scrollHeight - storyBox.clientHeight;
+  storyBox.style.setProperty('--sy', y.toFixed(1));
+  storyBox.style.setProperty('--sp', (max > 0 ? Math.min(1, y / max) : 1).toFixed(4));
+  storyBox.style.setProperty('--c', Math.min(1, y / 140).toFixed(3));   // the header settles as you read
+  const st = storyBox.querySelector('.st-statement');
+  if (st) {                                                     // the closing line drifts against the scroll
+    const r = st.getBoundingClientRect(), box = storyBox.getBoundingClientRect();
+    const off = (r.top + r.height / 2) - (box.top + box.height / 2);
+    const lim = Math.min(60, storyBox.clientWidth * 0.06);
+    st.style.setProperty('--px', Math.max(-lim, Math.min(lim, off * 0.18)).toFixed(1) + 'px');
+  }
+}
+let storyTick = false;
+storyBox.addEventListener('scroll', () => { if (!storyTick) { storyTick = true; requestAnimationFrame(() => { storyTick = false; storyScroll(); }); } }, { passive: true });
+addEventListener('resize', () => { if (storyBox.open) storyScroll(); });
+// the title's letters lean toward the pointer and grow heavier as it nears them
+if (matchMedia('(pointer: fine)').matches && !reduce) {
+  storyBox.addEventListener('pointermove', e => {
+    const chs = storyBox.querySelectorAll('.st-head h3 .ch');
+    for (const ch of chs) {
+      const r = ch.getBoundingClientRect(), d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+      const k = Math.max(0, 1 - d / 110);
+      ch.style.setProperty('--near', k.toFixed(3));
+    }
+  }, { passive: true });
+  storyBox.addEventListener('pointerleave', () => storyBox.querySelectorAll('.st-head h3 .ch').forEach(ch => ch.style.setProperty('--near', 0)));
+}
+
 function openStory(id) {
   const s = STORIES[id], card = cards.find(c => c.dataset.id === id);
   if (!s || !card) return;
@@ -350,24 +405,29 @@ function openStory(id) {
   const stack = card.querySelector('.stack').textContent.split('·').map(x => x.trim()).filter(Boolean);
   const links = [...card.querySelectorAll('.links a')].map(a => `<a class="btn${a === card.querySelector('.links a') ? ' primary' : ''}" href="${a.href}" target="_blank" rel="noopener">${esc(a.textContent)}</a>`).join('');
   const i = storyIds.indexOf(id), prev = storyIds[(i - 1 + storyIds.length) % storyIds.length], next = storyIds[(i + 1) % storyIds.length];
-  const step = (label, text) => text ? `<li><b>${label}</b><span>${esc(text)}</span></li>` : '';
+  const step = (label, text) => text ? `<li><b aria-label="${label}">${letters(label)}</b><span class="st-text">${esc(text)}</span></li>` : '';
+  const statement = STATEMENTS[i % STATEMENTS.length];
   const nameOf = k => cards.find(c => c.dataset.id === k).querySelector('.name').textContent.trim();
   storyBox.innerHTML = `
     <div class="st-head">
       <span class="ico">${card.querySelector('.ico').innerHTML}</span>
-      <div><h3 id="story-name">${esc(name)}</h3><p class="st-ctx">${esc(s.ctx)}${s.aka ? ' · ' + esc(s.aka) : ''}</p></div>
+      <div><h3 id="story-name" aria-label="${esc(name)}">${letters(name)}</h3><p class="st-ctx">${esc(s.ctx)}${s.aka ? ' · ' + esc(s.aka) : ''}</p></div>
       <button class="st-close" type="button" data-close>close</button>
+      <span class="st-progress" aria-hidden="true"></span>
     </div>
+    <div class="st-marquee" aria-hidden="true"><span>${(esc(name) + ' <i>✦</i> ').repeat(6)}</span></div>
     <div class="st-body">
-      <p class="st-sum">${esc(s.sum)}</p>
+      <p class="st-sum" aria-label="${esc(s.sum)}">${words(s.sum)}</p>
       ${s.note ? `<p class="st-note">${esc(s.note)}</p>` : ''}
       <ol class="st-steps">${step('the problem', s.problem)}${step('my part', s.part)}${step('the key decision', s.decision)}${step('where it landed', s.outcome)}</ol>
       ${s.team ? `<p class="st-people"><strong>Team:</strong> ${esc(s.team)}${s.mentor ? `<br><strong>Mentor:</strong> ${esc(s.mentor)}` : ''}</p>` : ''}
       <div class="st-stack">${stack.map(t => `<span class="pill">${esc(t)}</span>`).join('')}</div>
       ${links ? `<div class="st-links">${links}</div>` : ''}
     </div>
+    <p class="st-statement" aria-label="${esc(statement)}">${letters(statement, true)}</p>
     <div class="st-nav"><button type="button" data-detail="${prev}">← ${esc(nameOf(prev))}</button><button type="button" data-detail="${next}">${esc(nameOf(next))} →</button></div>`;
   storyBox.scrollTop = 0;
+  kinetic();
   if (!storyBox.open) { hashBefore = location.hash.startsWith('#story/') ? '' : location.hash; showDialog(storyBox); }
   storyBox.querySelector('[data-close]').focus();
   history.replaceState(null, '', '#story/' + id);
