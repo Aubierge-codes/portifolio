@@ -465,3 +465,32 @@ kbd { font: 500 10.5px "Outfit", sans-serif; letter-spacing: .04em; opacity: .75
   .hero p { font-size: 18px; max-width: 34ch; }
   .hero .portrait { width: 100%; }
 }
+
+/* ---------- chapter signs on the road: it reads oldest to newest ---------- */
+.sign {
+  position: absolute; z-index: 1; transform: translateX(-50%);
+  padding: 6px 14px; border-radius: 999px; white-space: nowrap;
+  font: 600 12px/1.2 "Outfit", sans-serif; letter-spacing: .06em; text-transform: uppercase;
+  background: var(--bg); color: var(--ink); border: 2px solid var(--ink); box-shadow: 3px 3px 0 #722f37;
+}
+.sign-edge { background: #722f37; color: #fff; border-color: #722f37; box-shadow: 3px 3px 0 var(--ink); }
+.sign[hidden] { display: none; }
+.when { display: block; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); margin-bottom: 2px; }
+@media (max-width: 700px) {
+  .sign { transform: translateX(-12px); font-size: 11px; padding: 5px 11px; }
+}
+
+/* ---------- on stage ---------- */
+.stage { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stage li { background: var(--chip); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 3px; transition: border-color .2s, transform .3s cubic-bezier(.2,.8,.2,1); }
+.stage li:hover { border-color: #722f37; transform: translateY(-2px); }
+.st-when { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.st-what { font-size: 16px; font-weight: 600; color: var(--ink); }
+.st-how { font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.stage .stage-big { grid-column: 1 / -1; background: var(--ink); border-color: var(--ink); padding: 22px 22px 20px; position: relative; overflow: hidden; }
+.stage .stage-big::after { content: "● live demo"; position: absolute; right: 18px; top: 18px; font: 600 11px/1 "Outfit", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: #722f37; padding: 6px 10px; border-radius: 999px; }
+.stage-big .st-what { color: var(--bg); font-size: 22px; letter-spacing: -.02em; }
+.stage-big .st-how { color: var(--bg); opacity: .78; font-size: 14.5px; max-width: 52ch; }
+.stage-big .st-when { color: #c0566a; }
+.stage-big .aw-link { color: #c0566a; }
+@media (max-width: 600px) { .stage { grid-template-columns: 1fr; } .stage .stage-big::after { position: static; order: -1; align-self: flex-start; margin-bottom: 6px; } }
