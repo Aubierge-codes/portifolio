@@ -1,6 +1,6 @@
 // The page reacts to you. One canvas holds a particle field (mouse parallax in depth, cursor repulsion,
 // a little constellation around the pointer), wine ink that swirls behind the cursor and ripples on click.
-// Buttons lean toward the pointer, and a small wine buddy follows the cursor around.
+// A small wine buddy follows the cursor around.
 (() => {
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -123,22 +123,6 @@
   }
 
   if (!fine || reduce) return;
-
-  // ---------- magnetic controls ----------
-  const MAG = '.btn, .more, .road-end, .road-filter button, .toggle, .nav a, .mark, .scroll-cue, .st-close';
-  let held = null;
-  const release = () => { if (held) { held.classList.remove('pull'); held.style.translate = ''; held = null; } };
-  addEventListener('pointermove', e => {
-    const el = e.target.closest?.(MAG);
-    if (el !== held) release();
-    if (!el) return;
-    held = el; el.classList.add('magnet', 'pull');
-    const r = el.getBoundingClientRect();
-    const dx = (e.clientX - (r.left + r.width / 2)) * 0.3, dy = (e.clientY - (r.top + r.height / 2)) * 0.4;
-    el.style.translate = `${Math.max(-10, Math.min(10, dx)).toFixed(1)}px ${Math.max(-8, Math.min(8, dy)).toFixed(1)}px`;
-  }, { passive: true });
-  document.addEventListener('pointerleave', release);
-  document.querySelectorAll(MAG).forEach(el => el.classList.add('magnet'));
 
   // ---------- the buddy: trails the cursor, watches it, blinks, hops when you click near it ----------
   const buddy = document.querySelector('.buddy'), body = buddy.querySelector('.b-body'), pupils = buddy.querySelector('.b-pupils');
