@@ -195,6 +195,7 @@
     ['.projects .tech', el => `${txt(el)}: one of the tools behind this project.`],
     ['.projects .when', () => 'When she built it.'],
     ['.projects > li', li => { const n = txt(li.querySelector('.name')), w = txt(li.querySelector('.when')), d = txt(li.querySelector('.desc')); return `${n}${w ? ` (${w})` : ''}: ${short(d)}`; }],
+    ['.side-builds a', el => `${txt(el.querySelector('b'))}: ${txt(el.querySelector('span'))}. Click to see the code.`],
     ['.awards [data-detail], .stage [data-detail]', el => `Open the story of the project behind it.`],
     ['.awards li', li => `${txt(li.querySelector('span'))}: ${short(txt(li).replace(txt(li.querySelector('span')), '').replace(txt(li.querySelector('button')), ''))}`],
     ['.stage > li', li => `${txt(li.querySelector('.st-what'))}: ${short(txt(li.querySelector('.st-how')))}`],
@@ -236,8 +237,28 @@
     if (lastExplained && !(e.relatedTarget && lastExplained.contains(e.relatedTarget))) { lastExplained = null; clearTimeout(restT); }
     if (e.target.closest && e.target.closest('.projects > li') && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.projects > li'))) tint(PLACES[here]?.c || '#722f37');
   });
-  // a first hello, and the search shortcut once they've looked around
-  addEventListener('pointermove', function hello() { removeEventListener('pointermove', hello); setTimeout(() => say(PLACES[0].tip, 4200), 1400); }, { passive: true });
+  // the search shortcut, once they've looked around
+  // on landing it introduces itself, one line at a time
+  const INTRO = [
+    ['Hello! I’m your guide 👋', 2600],
+    ['This is Aubierge’s portfolio: a developer from Kigali.', 3200],
+    ['Hover anything and I’ll explain what it is.', 3200],
+    ['Click me any time and I’ll take you to the next part.', 3400],
+    ['Ready? Scroll down to start the road.', 3200],
+  ];
+  function intro() {
+    if (PLACES[0]) PLACES[0].told = true;                           // the intro covers the top of the page
+    buddy.classList.add('on');
+    buddy.classList.remove('hop'); void buddy.offsetWidth; buddy.classList.add('hop', 'wow');
+    setTimeout(() => buddy.classList.remove('hop', 'wow'), 600);
+    let t = 0;
+    INTRO.forEach(([line, ms]) => { setTimeout(() => { if (scrollY < innerHeight * 0.6 || line === INTRO[0][0]) say(line, ms, true); }, t); t += ms + 250; });
+  }
+  // start when the loading screen has gone
+  if (document.body.classList.contains('loading')) {
+    const mo = new MutationObserver(() => { if (!document.body.classList.contains('loading')) { mo.disconnect(); setTimeout(intro, 700); } });
+    mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  } else setTimeout(intro, 700);
   setTimeout(() => say('Tip: press Ctrl K to jump anywhere.', 3800), 45000);
 
   (function blink() { buddy.classList.add('blink'); setTimeout(() => buddy.classList.remove('blink'), 140); setTimeout(blink, 2200 + Math.random() * 3200); })();
