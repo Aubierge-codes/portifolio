@@ -686,3 +686,19 @@ html { scrollbar-width: thin; scrollbar-color: #722f37 transparent; }
   .projects li .name { font-size: 17px; }
 }
 .story { overflow-x: hidden; overflow-x: clip; }
+
+/* ---------- tools as neat logo chips (cards, stories, skills, search) ---------- */
+.stack { display: flex; flex-wrap: wrap; gap: 6px; opacity: 1; font-size: 11.5px; }
+.tech { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--bg); line-height: 1.3; white-space: nowrap; font-weight: 500; }
+.tech svg { width: 12px; height: 12px; flex: none; fill: currentColor; transition: fill .2s; }
+.tech:hover svg { fill: var(--brand, #722f37); }
+[data-theme="dark"] .tech:hover svg { fill: currentColor; }
+.st-stack { display: flex; flex-wrap: wrap; gap: 7px; }
+.st-stack .tech { font-size: 12.5px; padding: 5px 11px 5px 9px; }
+.st-stack .tech svg { width: 14px; height: 14px; }
+.tools .pill.tech { gap: 7px; }
+.tools .pill.tech svg { width: 14px; height: 14px; }
+#search-list li small.tech-icons { display: inline-flex; gap: 7px; align-items: center; flex: none; }
+#search-list .tech-icons svg { width: 14px; height: 14px; fill: currentColor; opacity: .7; }
+#search-list li[aria-selected="true"] .tech-icons svg { opacity: 1; }
+@media (max-width: 520px) { .tech { font-size: 11px; padding: 2px 8px 2px 6px; } #search-list li small.tech-icons { display: none; } }
