@@ -742,3 +742,13 @@ h1, h2 { letter-spacing: -.035em; }
 html:not(.has-cursor) .b-bubble { display: none; }
 @media (prefers-reduced-motion: reduce) { .buddy.dance .b-body { animation: none; } }
 
+
+/* ---------- smaller builds & practice, under the road ---------- */
+.side-builds { margin-top: 36px; }
+.side-builds ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.side-builds a { display: flex; flex-direction: column; gap: 3px; height: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; background: var(--bg); transition: border-color .2s, transform .25s cubic-bezier(.3,1.5,.5,1); }
+.side-builds a:hover { border-color: #722f37; transform: translateY(-2px); }
+.side-builds b { font: 700 15px var(--head, "Outfit"), sans-serif; letter-spacing: -.01em; }
+.side-builds span { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.side-builds small { font-size: 11.5px; color: #722f37; margin-top: auto; padding-top: 4px; }
+[data-theme="dark"] .side-builds small { color: #e08a97; }
