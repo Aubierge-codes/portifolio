@@ -320,3 +320,103 @@ footer a { color: var(--muted); text-decoration: underline; text-underline-offse
   .nav { display: none; }
   .awards { grid-template-columns: 1fr; }
 }
+
+/* ---------- road filter: the road re-routes to the projects you pick ---------- */
+.road-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 6px; }
+.road-filter button {
+  font: 500 12.5px/1 "Outfit", sans-serif; color: var(--muted); background: var(--chip);
+  border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer;
+  transition: color .2s, border-color .2s, background .2s, transform .2s cubic-bezier(.3,1.4,.5,1);
+}
+.road-filter button:hover { color: var(--ink); border-color: #722f37; }
+.road-filter button[aria-pressed="true"] { background: #722f37; border-color: #722f37; color: #fff; transform: translateY(-1px); box-shadow: 2px 2px 0 var(--ink); }
+.road-count { margin-left: auto; font-size: 12px; color: var(--muted); }
+.projects li[hidden] { display: none; }
+.road.refit .projects li { transition: opacity .5s ease, transform .6s cubic-bezier(.2,.8,.2,1), top .6s cubic-bezier(.2,.8,.2,1), left .6s cubic-bezier(.2,.8,.2,1); }
+.projects li.flash { border-color: #722f37; box-shadow: 0 0 0 4px rgba(114,47,55,.25), 0 10px 28px -18px rgba(0,0,0,.45); }
+
+/* "the story" button on a card */
+.more {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 5px 11px;
+  font: 600 12px/1 "Outfit", sans-serif; color: #fff; background: var(--ink);
+  border: 0; border-radius: 999px; cursor: pointer; transition: background .2s, transform .2s;
+}
+.more:hover { background: #722f37; transform: translateX(2px); }
+[data-theme="dark"] .more { color: #000; }
+[data-theme="dark"] .more:hover { color: #fff; }
+
+/* recognition links */
+.awards li:first-child { grid-column: 1 / -1; background: #722f37; border-color: #722f37; color: rgba(255,255,255,.85); }
+.awards li:first-child span { color: #fff; }
+.awards li:first-child .aw-link { color: #fff; }
+.aw-link { display: block; margin-top: 6px; padding: 0; background: none; border: 0; cursor: pointer; font: 600 12px "Outfit", sans-serif; color: #722f37; text-align: left; }
+[data-theme="dark"] .aw-link { color: var(--accent-2); }
+.aw-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+button.btn { font: inherit; font-weight: 500; background: transparent; color: var(--ink); cursor: pointer; }
+
+/* ---------- the story: a project opened up, in the road's colours ---------- */
+dialog { color: var(--ink); }
+dialog::backdrop { background: rgba(0,0,0,.55); backdrop-filter: blur(3px); }
+.story {
+  width: min(620px, calc(100vw - 28px)); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px);
+  padding: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); overflow: auto;
+  box-shadow: 10px 10px 0 #722f37; overscroll-behavior: contain;
+}
+.story[open], .search[open] { animation: pop .4s cubic-bezier(.3,1.3,.5,1); }
+@keyframes pop { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+.st-head { display: grid; grid-template-columns: 56px 1fr auto; gap: 16px; align-items: center; padding: 22px 24px 18px; border-bottom: 1px dashed var(--line); position: sticky; top: 0; background: var(--bg); z-index: 1; }
+.st-head .ico { width: 56px; height: 56px; border-radius: 14px; box-shadow: 0 8px 18px -10px rgba(0,0,0,.6); }
+.st-head .ico svg, .st-head .ico img { width: 100%; height: 100%; display: block; }
+.st-head h3 { margin: 0; font: 600 26px/1.1 "Outfit", sans-serif; letter-spacing: -.03em; }
+.st-ctx { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.st-close { align-self: start; font: 500 12px "Outfit", sans-serif; color: var(--ink); background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
+.st-close:hover { border-color: #722f37; }
+.st-body { padding: 18px 24px 24px; }
+.st-sum { font-size: 19px; line-height: 1.45; color: var(--ink); font-weight: 500; letter-spacing: -.01em; margin: 0 0 18px; }
+.st-steps { list-style: none; margin: 0 0 18px; padding: 0 0 0 26px; position: relative; }
+.st-steps::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 4px; border-radius: 4px; background: repeating-linear-gradient(var(--ink) 0 8px, transparent 8px 14px); opacity: .5; }
+.st-steps li { position: relative; padding: 0 0 14px; }
+.st-steps li::before { content: ""; position: absolute; left: -25px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 3px solid var(--ink); }
+.st-steps li:last-child::before { background: #722f37; border-color: #722f37; }
+.st-steps b { display: block; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); font-weight: 600; }
+.st-steps span { color: var(--ink); }
+.st-note { margin: 0 0 16px; padding: 10px 14px; border-radius: 10px; border: 1px solid #722f37; background: rgba(114,47,55,.07); font-size: 13.5px; color: var(--ink); line-height: 1.5; }
+.st-people { font-size: 13.5px; margin: 0 0 14px; color: var(--muted); }
+.st-people strong { color: var(--ink); font-weight: 500; }
+.st-stack { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.st-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.st-nav { display: flex; justify-content: space-between; gap: 10px; padding: 14px 24px; border-top: 1px dashed var(--line); font-size: 13px; }
+.st-nav button { background: none; border: 0; padding: 4px 0; font: 500 13px "Outfit", sans-serif; color: var(--muted); cursor: pointer; }
+.st-nav button:hover { color: var(--accent-2); }
+
+/* ---------- search ---------- */
+kbd { font: 500 10.5px "Outfit", sans-serif; letter-spacing: .04em; opacity: .75; }
+.search { width: min(520px, calc(100vw - 28px)); margin-top: 14vh; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); box-shadow: 8px 8px 0 var(--ink); overflow: hidden; }
+#search-input { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: 500 17px "Outfit", sans-serif; padding: 18px 20px; outline: none; }
+#search-list { list-style: none; margin: 0; padding: 8px; max-height: min(50vh, 380px); overflow: auto; }
+#search-list li { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 14.5px; }
+#search-list li small { margin-left: auto; color: var(--muted); font-size: 11.5px; text-align: right; }
+#search-list li .k { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); width: 58px; flex: none; font-weight: 600; }
+#search-list li[aria-selected="true"] { background: #722f37; color: #fff; }
+#search-list li[aria-selected="true"] small, #search-list li[aria-selected="true"] .k { color: rgba(255,255,255,.85); }
+#search-list .none { color: var(--muted); cursor: default; }
+.search-foot { display: flex; gap: 16px; margin: 0; padding: 10px 20px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+
+.toast { position: fixed; left: 50%; bottom: 26px; z-index: 80; margin: 0; transform: translate(-50%, 12px); padding: 9px 16px; border-radius: 999px; background: #722f37; color: #fff; font-size: 13px; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity .25s, transform .3s cubic-bezier(.3,1.4,.5,1); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 600px) {
+  .top-right > span:first-child { display: none; }
+  .toggle kbd { display: none; }
+  .story { width: 100vw; max-width: 100vw; max-height: 92dvh; margin: auto 0 0; border-radius: 18px 18px 0 0; box-shadow: none; border-bottom: 0; }
+  .st-head { grid-template-columns: 46px 1fr auto; padding: 18px 18px 14px; }
+  .st-head .ico { width: 46px; height: 46px; }
+  .st-head h3 { font-size: 22px; }
+  .st-body { padding: 16px 18px 20px; }
+  .st-nav { padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); }
+  .road-count { width: 100%; margin: 2px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story[open], .search[open] { animation: none; }
+  .road.refit .projects li { transition: none; }
+}
