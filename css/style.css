@@ -73,23 +73,27 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 .cursor.talk.press .c-ball { width: 70px; height: 26px; margin: -13px 0 0 -35px; }
 @media (pointer: coarse) { .cursor { display: none; } }
 
-.toy svg { transition: none; }
-/* ---------- toy shelf: soft 3D shapes drifting quietly behind the page ---------- */
+/* ---------- the living background: particles, ink and ripples on one canvas (alive.js) ---------- */
 body { position: relative; }
-.toys { position: absolute; left: 0; top: 0; width: 100%; z-index: 0; pointer-events: none; overflow: hidden; }
-.toy { position: absolute; width: var(--s); height: var(--s); animation: float 9s ease-in-out infinite; }
-.toy svg { width: 100%; height: 100%; overflow: visible; display: block; transition: translate .6s cubic-bezier(.2,.8,.2,1); }
-.toy .shadow { fill: #000; opacity: .14; }
-.toy .ring { stroke: var(--ink); opacity: .35; }
-[data-theme="dark"] .toy .shadow { opacity: 0; }
-[data-theme="dark"] .toy { filter: brightness(.92); }
-@keyframes float {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-10px) rotate(3deg); }
-}
-@media (max-width: 1000px) { .toy { opacity: .45; } }
-@media (max-width: 700px)  { .toy { --s: 34px !important; opacity: .3; } }
-@media (prefers-reduced-motion: reduce) { .toy { animation: none; } }
+.field { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+
+/* a small wine buddy that follows the cursor */
+.buddy { position: fixed; left: 0; top: 0; width: 34px; height: 34px; margin: -30px 0 0 -17px; z-index: 58; pointer-events: none; opacity: 0; transition: opacity .4s; will-change: transform; }
+.buddy.on { opacity: 1; }
+.buddy svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.b-shadow { fill: #000; opacity: .18; }
+[data-theme="dark"] .b-shadow { fill: #fff; opacity: .12; }
+.b-body { transform-origin: 20px 36px; transition: transform .25s cubic-bezier(.3,1.5,.5,1); }
+.b-eyes { transform-origin: 20px 21px; transition: transform .12s; }
+.buddy.blink .b-eyes { transform: scaleY(.1); }
+.buddy.hop .b-body { animation: hop .55s cubic-bezier(.3,1.4,.5,1); }
+.buddy.wow .b-mouth { d: path("M18.4 26.6a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0"); }
+@keyframes hop { 0% { transform: translateY(0) scale(1.1,.9); } 40% { transform: translateY(-16px) scale(.92,1.1); } 75% { transform: translateY(0) scale(1.12,.88); } 100% { transform: none; } }
+html:not(.has-cursor) .buddy { display: none; }
+
+/* magnetic controls lean toward the pointer */
+.magnet { transition: translate .35s cubic-bezier(.2,.8,.2,1); }
+.magnet.pull { transition: translate .12s linear; }
 
 .top {
   position: relative; z-index: 2;
@@ -419,4 +423,45 @@ kbd { font: 500 10.5px "Outfit", sans-serif; letter-spacing: .04em; opacity: .75
 @media (prefers-reduced-motion: reduce) {
   .story[open], .search[open] { animation: none; }
   .road.refit .projects li { transition: none; }
+}
+
+
+/* ---------- the landing fills the first screen ---------- */
+.hero {
+  min-height: calc(100vh - 70px); min-height: calc(100svh - 70px);
+  margin-top: -56px; padding: 40px 0 96px; position: relative;
+  grid-template-columns: 1fr 230px; gap: 48px;
+}
+.hero h1 { font-size: clamp(42px, 6.4vw, 64px); }
+.hero .tag { margin: 22px 0 36px; }
+.hero p { font-size: 17px; }
+.hero .portrait { width: 230px; }
+.portrait { translate: calc(var(--mx, 0) * 10px) calc(var(--my, 0) * 10px); }
+.portrait::before { translate: calc(var(--mx, 0) * -12px) calc(var(--my, 0) * -12px); }
+.scroll-cue {
+  position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); white-space: nowrap;
+}
+.scroll-cue i { width: 22px; height: 34px; border: 2px solid var(--ink); border-radius: 12px; position: relative; opacity: .7; }
+.scroll-cue i::after { content: ""; position: absolute; left: 50%; top: 6px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #722f37; animation: wheel 1.6s ease-in-out infinite; }
+.scroll-cue:hover { color: var(--accent-2); }
+@keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+@media (max-width: 600px) {
+  .hero { grid-template-columns: 1fr; gap: 24px; margin-top: -30px; padding: 20px 0 90px; align-content: center; }
+  .hero .portrait { width: 160px; }
+  .hero p { font-size: 15.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .scroll-cue i::after { animation: none; } }
+/* the landing spreads wider than the reading column so it fills the screen */
+@media (min-width: 760px) {
+  .top { max-width: min(1040px, calc(100vw - 48px)); }
+  .hero {
+    width: min(1040px, calc(100vw - 48px));
+    margin-left: calc((100% - min(1040px, calc(100vw - 48px))) / 2);
+    grid-template-columns: 1fr minmax(240px, 330px); gap: clamp(40px, 6vw, 90px);
+  }
+  .hero h1 { font-size: clamp(48px, 6.6vw, 84px); }
+  .hero p { font-size: 18px; max-width: 34ch; }
+  .hero .portrait { width: 100%; }
 }
