@@ -91,6 +91,15 @@ const heads = [...document.querySelectorAll('main h2')].map(h => ({ h, seen: fal
 const road = document.querySelector('.road');
 const rsvg = road.querySelector('.road-svg');
 const cards = [...road.querySelectorAll('.projects > li')];
+// each card's tools become neat chips with their real logos; the plain list stays in data-stack
+cards.forEach(c => {
+  const st = c.querySelector('.stack'); if (!st) return;
+  st.dataset.stack = st.textContent;
+  st.setAttribute('aria-label', 'built with ' + techList(st.textContent).join(', '));
+  st.innerHTML = techList(st.textContent).map(techChip).join('');
+});
+// the "what i build with" list gets the same logos
+document.querySelectorAll('.tools .pill').forEach(p => { const ic = techIcon(p.textContent); if (ic) { p.classList.add('tech'); p.innerHTML = ic + `<span>${p.innerHTML}</span>`; } });
 const car = rsvg.querySelector('.car');
 const NS = 'http://www.w3.org/2000/svg';
 let progress, roadLen = 0, samples = [], stops = [];
@@ -402,7 +411,7 @@ function openStory(id) {
   const s = STORIES[id], card = cards.find(c => c.dataset.id === id);
   if (!s || !card) return;
   const name = card.querySelector('.name').textContent.trim();
-  const stack = card.querySelector('.stack').textContent.split('·').map(x => x.trim()).filter(Boolean);
+  const stack = techList(card.querySelector('.stack').dataset.stack);
   const links = [...card.querySelectorAll('.links a')].map(a => `<a class="btn${a === card.querySelector('.links a') ? ' primary' : ''}" href="${a.href}" target="_blank" rel="noopener">${esc(a.textContent)}</a>`).join('');
   const i = storyIds.indexOf(id), prev = storyIds[(i - 1 + storyIds.length) % storyIds.length], next = storyIds[(i + 1) % storyIds.length];
   const step = (label, text) => text ? `<li><b aria-label="${label}">${letters(label)}</b><span class="st-text">${esc(text)}</span></li>` : '';
@@ -421,7 +430,7 @@ function openStory(id) {
       ${s.note ? `<p class="st-note">${esc(s.note)}</p>` : ''}
       <ol class="st-steps">${step('the problem', s.problem)}${step('my part', s.part)}${step('the key decision', s.decision)}${step('where it landed', s.outcome)}</ol>
       ${s.team ? `<p class="st-people"><strong>Team:</strong> ${esc(s.team)}${s.mentor ? `<br><strong>Mentor:</strong> ${esc(s.mentor)}` : ''}</p>` : ''}
-      <div class="st-stack">${stack.map(t => `<span class="pill">${esc(t)}</span>`).join('')}</div>
+      <div class="st-stack">${stack.map(techChip).join('')}</div>
       ${links ? `<div class="st-links">${links}</div>` : ''}
     </div>
     <p class="st-statement" aria-label="${esc(statement)}">${letters(statement, true)}</p>
@@ -480,7 +489,7 @@ function showCard(c) {
   c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1800);
 }
 const ITEMS = [
-  ...cards.map(c => ({ k: 'project', label: c.querySelector('.name').textContent.trim(), hint: c.querySelector('.stack').textContent, words: c.querySelector('.desc').textContent,
+  ...cards.map(c => ({ k: 'project', label: c.querySelector('.name').textContent.trim(), hint: c.querySelector('.stack').dataset.stack, tools: techList(c.querySelector('.stack').dataset.stack), words: c.querySelector('.desc').textContent,
     run: () => STORIES[c.dataset.id] ? openStory(c.dataset.id) : showCard(c) })),
   { k: 'section', label: 'things i’ve built', hint: 'the road', run: () => goto('#work') },
   { k: 'section', label: 'about me', hint: 'and recognition', run: () => goto('#about') },
@@ -505,7 +514,7 @@ function renderSearch() {
   }).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([it]) => it);
   sel = Math.min(sel, Math.max(0, results.length - 1));
   sList.innerHTML = results.length
-    ? results.map((it, i) => `<li id="sr-${i}" role="option" data-i="${i}" aria-selected="${i === sel}"><span class="k">${it.k}</span><span>${esc(it.label)}</span><small>${esc(it.hint)}</small></li>`).join('')
+    ? results.map((it, i) => `<li id="sr-${i}" role="option" data-i="${i}" aria-selected="${i === sel}"><span class="k">${it.k}</span><span>${esc(it.label)}</span>${it.tools ? `<small class="tech-icons" aria-label="${esc(it.tools.join(', '))}">${it.tools.map(techIcon).filter(Boolean).slice(0, 5).join('')}</small>` : `<small>${esc(it.hint)}</small>`}</li>`).join('')
     : '<li class="none" role="option" aria-disabled="true">nothing on the road matches that</li>';
   sInput.setAttribute('aria-activedescendant', results.length ? 'sr-' + sel : '');
 }
