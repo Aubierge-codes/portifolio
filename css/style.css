@@ -67,10 +67,11 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
   font: 600 11.5px/1 "Outfit", sans-serif; letter-spacing: .04em; color: #fff;
   opacity: 0; transform: scale(.6); transition: opacity .2s, transform .25s;
 }
-.cursor.talk .c-ball { width: 78px; height: 30px; margin: -15px 0 0 -39px; background: #722f37; }
-.cursor.talk .c-label { opacity: 1; transform: none; transition-delay: .08s; }
+/* over something clickable the ball just swells a little: no words */
+.cursor.talk .c-ball { width: 26px; height: 26px; margin: -13px 0 0 -13px; background: #722f37; opacity: .85; }
+.c-label { display: none; }
 .cursor.press .c-ball { width: 12px; height: 12px; margin: -6px 0 0 -6px; }
-.cursor.talk.press .c-ball { width: 70px; height: 26px; margin: -13px 0 0 -35px; }
+.cursor.talk.press .c-ball { width: 18px; height: 18px; margin: -9px 0 0 -9px; }
 @media (pointer: coarse) { .cursor { display: none; } }
 
 /* ---------- the living background: particles, ink and ripples on one canvas (alive.js) ---------- */
@@ -91,9 +92,6 @@ body { position: relative; }
 @keyframes hop { 0% { transform: translateY(0) scale(1.1,.9); } 40% { transform: translateY(-16px) scale(.92,1.1); } 75% { transform: translateY(0) scale(1.12,.88); } 100% { transform: none; } }
 html:not(.has-cursor) .buddy { display: none; }
 
-/* magnetic controls lean toward the pointer */
-.magnet { transition: translate .35s cubic-bezier(.2,.8,.2,1); }
-.magnet.pull { transition: translate .12s linear; }
 
 .top {
   position: relative; z-index: 2;
@@ -101,7 +99,15 @@ html:not(.has-cursor) .buddy { display: none; }
   max-width: 640px; margin: 0 auto; padding: 22px 24px 0;
   font-size: 12px; color: var(--muted);
 }
-.mark { width: 26px; height: 26px; border-radius: 50%; background: #722f37; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; line-height: 1; box-shadow: 2px 2px 0 var(--ink); }
+/* the mark: her fan of crescents with the wordmark */
+.mark { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); }
+.mark .fan { width: 32px; height: 32px; overflow: visible; transition: transform .6s cubic-bezier(.3,1.4,.5,1); }
+.mark:hover .fan { transform: rotate(-14deg) scale(1.08); }
+.brand-word { font: 600 19px/1 "Outfit", sans-serif; letter-spacing: -.035em; color: var(--ink); }
+.fan path { transform-box: view-box; transform-origin: 0 0; }
+.fan path { animation: fan-in .7s cubic-bezier(.3,1.4,.5,1) both; animation-delay: calc(.9s + var(--i) * .07s); }
+@keyframes fan-in { from { opacity: 0; scale: .3; rotate: 50deg; } }
+@media (prefers-reduced-motion: reduce) { .fan path { animation: none; } }
 .top-right { display: flex; gap: 14px; align-items: center; }
 .toggle {
   font: inherit; color: var(--ink); background: var(--chip);
@@ -199,7 +205,7 @@ a { color: var(--ink); text-decoration: none; }
 .projects .ico.logo { border-radius: 12px; box-shadow: 0 6px 14px -8px rgba(0,0,0,.55), inset 0 0 0 1px var(--line); }
 @media (max-width: 520px) { .projects .ico { width: 40px; height: 40px; } }
 .ico.logo { background: #fff; }
-.ico.logo img { filter: grayscale(1) contrast(1.15); }
+.ico.logo img { filter: none; }   /* logos show their own colours */
 .ico.wine { background: #722f37; }
 .ico.black { background: #000; }
 .ico.logo img { width: 100%; height: 100%; display: block; }
@@ -494,3 +500,72 @@ kbd { font: 500 10.5px "Outfit", sans-serif; letter-spacing: .04em; opacity: .75
 .stage-big .st-when { color: #c0566a; }
 .stage-big .aw-link { color: #c0566a; }
 @media (max-width: 600px) { .stage { grid-template-columns: 1fr; } .stage .stage-big::after { position: static; order: -1; align-self: flex-start; margin-bottom: 6px; } }
+
+/* ---------- highlighted headings: a wine marker stroke that sweeps in when you reach it ---------- */
+.hl {
+  --hl: rgba(114, 47, 55, .36);
+  background: linear-gradient(100deg, transparent 0 1%, var(--hl) 2% 97%, transparent 99%) no-repeat 0 82% / 0% 46%;
+  padding: 0 .18em; margin: 0 -.18em; border-radius: .2em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  transition: background-size .9s cubic-bezier(.6,.05,.25,1) .25s;
+}
+[data-theme="dark"] .hl { --hl: rgba(176, 74, 88, .5); }
+.in .hl, .hl.lit { background-size: 100% 46%; }
+.sub .hl { --hl: rgba(114, 47, 55, .22); }
+[data-theme="dark"] .sub .hl { --hl: rgba(176, 74, 88, .35); }
+@media (prefers-reduced-motion: reduce) { .hl { transition: none; background-size: 100% 46%; } }
+
+/* the fan opens on the loader, and her line sits under the name */
+.ld-fan { width: 74px; height: 74px; overflow: visible; }
+.ld-fan path { animation-delay: calc(.05s + var(--i) * .08s); }
+.ld-line { font: 400 13px/1 "Outfit", sans-serif; letter-spacing: .28em; text-transform: lowercase; color: #b9b9b9; margin-top: -8px; }
+
+/* footer brand */
+.foot-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.foot-brand .fan { width: 44px; height: 44px; }
+.foot-brand .brand-word { display: block; font-size: 22px; }
+.foot-line { display: block; font-size: 12px; letter-spacing: .14em; color: var(--muted); margin-top: 4px; }
+
+/* ---------- her logo: the fan in ink, "aubierge" in wine ---------- */
+.mark .fan, .foot-brand .fan { color: var(--ink); }
+.ld-fan { color: var(--bg); }
+.brand-word { font-weight: 400; letter-spacing: -.03em; color: #722f37; }
+[data-theme="dark"] .brand-word { color: #c0566a; }
+.mark .fan { width: 34px; height: 34px; }
+.foot-line { text-transform: uppercase; letter-spacing: .2em; font-size: 11px; color: var(--ink); }
+
+/* ---------- slim wine scrollbars inside the story and search panels ---------- */
+.story, #search-list { scrollbar-width: thin; scrollbar-color: #722f37 transparent; }
+.story::-webkit-scrollbar, #search-list::-webkit-scrollbar { width: 6px; }
+.story::-webkit-scrollbar-track, #search-list::-webkit-scrollbar-track { background: transparent; margin: 18px 0; }
+.story::-webkit-scrollbar-thumb, #search-list::-webkit-scrollbar-thumb { background: #722f37; border-radius: 99px; }
+.story::-webkit-scrollbar-thumb:hover { background: #b04a58; }
+.story::-webkit-scrollbar-button { display: none; height: 0; }
+/* the page's own scrollbar matches */
+html { scrollbar-width: thin; scrollbar-color: #722f37 transparent; }
+
+/* ---------- numbered map pins on the road ---------- */
+.stops .pin path { fill: var(--bg); stroke: var(--ink); stroke-width: 2.5; transition: fill .35s, stroke .35s; }
+.stops .pin text { font: 700 12px "Outfit", sans-serif; fill: var(--ink); transition: fill .35s; }
+.stops .pin.hit path { fill: #722f37; stroke: var(--bg); }
+.stops .pin.hit text { fill: #fff; }
+@media (max-width: 700px) { .stops .pin text { font-size: 10px; } }
+.road-intro { margin: -4px 0 16px; }
+/* the road starts a little lower, clear of the filters */
+.road { margin-top: 48px; }
+
+/* ---------- the loader's fan beats like a wing while the page loads ---------- */
+.ld-fan { animation: lift .9s ease-in-out infinite alternate; transform-origin: 70% 75%; }
+.ld-fan path {
+  animation: fan-in .6s cubic-bezier(.3,1.4,.5,1) both, flap .9s cubic-bezier(.45,0,.55,1) infinite alternate;
+  animation-delay: calc(var(--i) * .07s), calc(.6s + var(--i) * .05s);
+}
+@keyframes flap {
+  0%   { rotate: 0deg; scale: 1; }
+  100% { rotate: -34deg; scale: .9; }           /* folds in toward the pivot, then opens */
+}
+@keyframes lift {
+  0%   { transform: translateY(6px) rotate(3deg); }
+  100% { transform: translateY(-8px) rotate(-4deg); }
+}
+@media (prefers-reduced-motion: reduce) { .ld-fan, .ld-fan path { animation: none; } }
