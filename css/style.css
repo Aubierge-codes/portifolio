@@ -670,9 +670,7 @@ html { scrollbar-width: thin; scrollbar-color: #722f37 transparent; }
   .st-marquee span { opacity: .13 !important; }
 }
 
-/* ---------- road structure after mukiza.tech: road on the left, cards stacked on its right ---------- */
-.road { width: min(860px, calc(100vw - 48px)); margin-left: calc((100% - min(860px, calc(100vw - 48px))) / 2); }
-.sign { transform: translateX(-14px); }
+/* ---------- road cards after mukiza.tech: date, title, then description ---------- */
 .projects li { padding: 20px 22px; border-radius: 16px; }
 .projects li .name { display: block; font-size: 19px; line-height: 1.25; letter-spacing: -.015em; margin: 2px 0 4px; }
 .projects li .desc { display: block; line-height: 1.6; }
