@@ -1,5 +1,5 @@
 // Aubierge Umurerwa, portfolio behaviour: theme, loader, the road (with filters and project stories),
-// search, reveal, toys and the comet cursor.
+// search, reveal and the comet cursor. The living background is in alive.js.
 // Kigali clock (CAT, UTC+2)
 const clock = document.getElementById('clock');
 const tick = () => clock.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Africa/Kigali', hour: '2-digit', minute: '2-digit' });
@@ -169,19 +169,7 @@ function drive() {
 }
 
 
-// ---------- comet cursor + toys that lean toward the pointer ----------
-const toyEls = [...document.querySelectorAll('.toy')];
-const toysBox = document.querySelector('.toys');
-const sizeToys = () => { toysBox.style.height = '0px'; toysBox.style.height = document.documentElement.scrollHeight + 'px'; };
-// parallax: each toy slides at its own speed relative to the screen centre
-function driftToys() {
-  if (reduce) return;
-  const mid = scrollY + innerHeight / 2;
-  for (const t of toyEls) {
-    const off = (t.offsetTop + t.offsetHeight / 2 - mid) * t.dataset.drift;
-    t.querySelector('svg').style.translate = `0 ${Math.max(-160, Math.min(160, off)).toFixed(1)}px`;
-  }
-}
+// ---------- comet cursor ----------
 if (matchMedia('(pointer: fine)').matches && !reduce) {
   document.documentElement.classList.add('has-cursor');
   const cur = document.querySelector('.cursor'), head = cur.querySelector('.c-head'), label = cur.querySelector('.c-label');
@@ -194,7 +182,6 @@ if (matchMedia('(pointer: fine)').matches && !reduce) {
     tailBox.appendChild(b); tail.push({ el: b, x: innerWidth / 2, y: innerHeight / 2 });
   }
   let mx = innerWidth / 2, my = innerHeight / 2, hx = mx, hy = my, talking = false;
-  const toys = toyEls.map(t => ({ t, d: +t.dataset.depth || .08, x: 0, y: 0 }));
   addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; cur.classList.add('on'); }, { passive: true });
   document.addEventListener('pointerleave', () => cur.classList.remove('on'));
   addEventListener('pointerdown', () => cur.classList.add('press'));
@@ -231,11 +218,6 @@ if (matchMedia('(pointer: fine)').matches && !reduce) {
       lx = b.x; ly = b.y;
     }
     tailBox.style.opacity = talking ? 0 : 1;
-    const cx = mx - innerWidth / 2, cy = my - innerHeight / 2;
-    for (const o of toys) {
-      o.x += (cx * o.d - o.x) * .06; o.y += (cy * o.d - o.y) * .06;
-      o.t.style.translate = `${o.x.toFixed(1)}px ${o.y.toFixed(1)}px`;
-    }
     requestAnimationFrame(loop);
   })();
 }
@@ -253,12 +235,10 @@ function flow() {
   }
   drive();
 }
-addEventListener('scroll', driftToys, { passive: true });
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(flow); } }, { passive: true });
-let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { layoutRoad(); flow(); sizeToys(); driftToys(); }, 120); });
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { layoutRoad(); flow(); }, 120); });
 layoutRoad();
-document.fonts.ready.then(() => { layoutRoad(); flow(); sizeToys(); driftToys(); });
-sizeToys(); driftToys();   // card heights change once Outfit arrives
+document.fonts.ready.then(() => { layoutRoad(); flow(); });
 flow();
 
 // ---------- project stories ----------
@@ -389,7 +369,7 @@ function setFilter(f) {
   const shown = cards.filter(c => !c.hidden).length;
   countEl.textContent = f === 'all' ? `${cards.length} stops on the road` : `${shown} of ${cards.length} stops`;
   road.classList.add('refit');
-  layoutRoad(); sizeToys(); driftToys(); flow();
+  layoutRoad(); flow();
   setTimeout(() => road.classList.remove('refit'), 700);
 }
 filterBar.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setFilter(b.dataset.f); });
