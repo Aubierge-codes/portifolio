@@ -130,12 +130,71 @@
   addEventListener('pointermove', () => buddy.classList.add('on'), { passive: true });
   document.addEventListener('pointerleave', () => buddy.classList.remove('on'));
   addEventListener('pointerdown', e => {
-    if (Math.hypot(e.clientX - bx, e.clientY - by) < 70) {
+    const near = Math.hypot(e.clientX - bx, e.clientY - by);
+    if (near < 22) { guideNext(); return; }                         // a tap right on it: it leads the way
+    if (near < 70) {
       buddy.classList.remove('hop'); void buddy.offsetWidth; buddy.classList.add('hop', 'wow');
       bvx += (bx - e.clientX) * 0.6 + face * -6; bvy -= 4;           // startled, it leaps away
       setTimeout(() => buddy.classList.remove('hop', 'wow'), 600);
     }
   });
+  // ---------- guide: a colour for every place, a tip for every section, and it leads the way when tapped ----------
+  const bubble = document.createElement('div');
+  bubble.className = 'b-bubble'; bubble.setAttribute('role', 'status'); bubble.setAttribute('aria-live', 'polite');
+  document.body.append(bubble);
+  let hideT = 0, lastSay = '';
+  function say(text, ms = 3600) {
+    if (!text || text === lastSay && bubble.classList.contains('show')) return;
+    lastSay = text; bubble.textContent = text;
+    bubble.style.transform = `translate(${Math.max(8, Math.min(bx + 22, innerWidth - bubble.offsetWidth - 12)).toFixed(1)}px, ${Math.max(8, by - 54 - bubble.offsetHeight + 30).toFixed(1)}px)`;
+    bubble.classList.add('show'); clearTimeout(hideT);
+    hideT = setTimeout(() => bubble.classList.remove('show'), ms);
+  }
+  const tint = c => buddy.style.setProperty('--buddy', c);
+  const PLACES = [
+    { el: document.querySelector('.hero'), c: '#722f37', tip: 'Muraho! I’m your guide. Scroll down and I’ll show you the road.' },
+    { el: document.getElementById('work'), c: '#8a3a44', tip: 'This road runs oldest to newest. Hover a stop and I’ll tell you its name.' },
+    { el: document.getElementById('about'), c: '#5b2430', tip: 'Here’s who she is, and the awards she has won.' },
+    { el: document.getElementById('stage'), c: '#111111', tip: 'On stage: pitches and live demos, like Rwanda Mining Week.' },
+    { el: document.querySelector('.beliefs'), c: '#722f37', tip: 'What she believes in. Number five is my favourite.' },
+    { el: document.querySelectorAll('.tools')[1], c: '#3d151b', tip: 'Her toolbox. Hover a tool to see its colours.' },
+    { el: document.getElementById('contact'), c: '#a8323f', tip: 'Say muraho! Tap the email button and it’s yours.' },
+  ].filter(p => p.el);
+  let here = -1;
+  function guideNext() {
+    const next = PLACES[Math.min(PLACES.length - 1, here + 1)] || PLACES[0];
+    buddy.classList.remove('hop'); void buddy.offsetWidth; buddy.classList.add('hop');
+    setTimeout(() => buddy.classList.remove('hop'), 600);
+    say(here >= PLACES.length - 1 ? 'That’s the whole tour. Thanks for visiting!' : 'Follow me!', 1600);
+    if (here < PLACES.length - 1) next.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  // which section are we in? the one under the middle of the screen
+  addEventListener('scroll', () => {
+    const mid = innerHeight * 0.45;
+    const i = PLACES.findIndex(p => { const r = p.el.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; });
+    if (i !== -1 && i !== here) { here = i; tint(PLACES[i].c); if (m.on) say(PLACES[i].tip); }
+  }, { passive: true });
+  // on the road it wears each project's colour and calls out its name
+  document.addEventListener('pointerover', e => {
+    const li = e.target.closest && e.target.closest('.projects > li');
+    if (li) {
+      const fill = li.querySelector('.ico svg rect[fill^="#"]');
+      tint(fill ? fill.getAttribute('fill') : '#722f37');
+      const name = li.querySelector('.name')?.textContent.trim(), when = li.querySelector('.when')?.textContent.trim();
+      say(when ? `${name}, ${when}` : name, 2200);
+      return;
+    }
+    const tool = e.target.closest && e.target.closest('.tech svg[style], .tech');
+    const brand = tool && tool.querySelector ? (tool.querySelector('svg')?.style.getPropertyValue('--brand')) : '';
+    if (brand) tint(brand.trim());
+  });
+  document.addEventListener('pointerout', e => {
+    if (e.target.closest && e.target.closest('.projects > li') && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.projects > li'))) tint(PLACES[here]?.c || '#722f37');
+  });
+  // a first hello, and the search shortcut once they've looked around
+  addEventListener('pointermove', function hello() { removeEventListener('pointermove', hello); setTimeout(() => say(PLACES[0].tip, 4200), 1400); }, { passive: true });
+  setTimeout(() => say('Tip: press Ctrl K to jump anywhere.', 3800), 45000);
+
   (function blink() { buddy.classList.add('blink'); setTimeout(() => buddy.classList.remove('blink'), 140); setTimeout(blink, 2200 + Math.random() * 3200); })();
   (function walk(now) {
     const dt = Math.min(2, (now - last) / 16.7); last = now;
@@ -147,9 +206,11 @@
     const sp = Math.hypot(bvx, bvy);
     if (Math.abs(m.x - bx) > 24) face = m.x > bx ? 1 : -1;
     still = sp < 0.3 ? still + dt : 0;
+    buddy.classList.toggle('dance', still > 70 && !buddy.classList.contains('hop'));   // left alone for a moment, it dances
+    if (bubble.classList.contains('show')) bubble.style.transform = `translate(${Math.max(8, Math.min(bx + 22, innerWidth - bubble.offsetWidth - 12)).toFixed(1)}px, ${Math.max(8, by - 54 - bubble.offsetHeight + 30).toFixed(1)}px)`;
     const squash = Math.min(sp / 30, 0.18), wobble = sp > 0.6 ? Math.sin(now / 70) * Math.min(sp, 8) : 0;
     buddy.style.transform = `translate(${bx.toFixed(1)}px, ${by.toFixed(1)}px) scaleX(${face})`;
-    if (!buddy.classList.contains('hop')) body.style.transform = `rotate(${(wobble * face).toFixed(1)}deg) scale(${(1 + squash).toFixed(3)}, ${(1 - squash).toFixed(3)})`;
+    if (!buddy.classList.contains('hop') && !buddy.classList.contains('dance')) body.style.transform = `rotate(${(wobble * face).toFixed(1)}deg) scale(${(1 + squash).toFixed(3)}, ${(1 - squash).toFixed(3)})`;
     const ex = m.x - bx, ey = m.y - by, el = Math.hypot(ex, ey) || 1;
     pupils.setAttribute('transform', `translate(${((ex / el) * 1.4 * face).toFixed(2)} ${((ey / el) * 1.4).toFixed(2)})`);
     requestAnimationFrame(walk);
