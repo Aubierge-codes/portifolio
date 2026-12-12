@@ -11,7 +11,7 @@ const root = document.documentElement, btn = document.getElementById('theme');
 const setTheme = t => { root.dataset.theme = t; btn.textContent = t === 'dark' ? '◑ light' : '◐ dark'; };
 const store = { get() { try { return localStorage.getItem('theme'); } catch { return null; } },
                 set(t) { try { localStorage.setItem('theme', t); } catch {} } };
-setTheme(store.get() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+setTheme(store.get() || 'light');   // white by default; dark only when chosen
 btn.addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(t); store.set(t); });
 
 // ---------- one font, many moods: the shuffle cycles Outfit weights ----------
@@ -95,6 +95,14 @@ const car = rsvg.querySelector('.car');
 const NS = 'http://www.w3.org/2000/svg';
 let progress, roadLen = 0, samples = [], stops = [];
 road.classList.add('js');
+// chapter signs that sit on the road, so it reads oldest to newest
+const CHAPTERS = { start: 'oct 2025 · first code on github', early: 'early 2026', mid: 'mid 2026', late: 'late 2026', more: 'more stops', end: 'today' };
+const signs = {};
+for (const k in CHAPTERS) {
+  const el = document.createElement('span');
+  el.className = 'sign' + (k === 'start' || k === 'end' ? ' sign-edge' : ''); el.textContent = CHAPTERS[k];
+  road.appendChild(el); signs[k] = el;
+}
 
 function layoutRoad() {
   const W = road.clientWidth, wide = W >= 700;
@@ -106,7 +114,18 @@ function layoutRoad() {
   let y = wide ? 90 : 40;
   const bottom = { left: 0, right: 0 };
   stops = [];
+  const marks = [];                                   // chapter signs on the road
+  const sign = (k, at) => { const el = signs[k]; el.hidden = false; el.style.top = at + 'px'; marks.push({ k, y: at }); };
+  Object.values(signs).forEach(el => { el.hidden = true; });
+  sign('start', wide ? 20 : 10);
+  let chapter = '';
   cards.filter(c => !c.hidden).forEach((c, i) => {
+    if (c.dataset.chapter !== chapter) {               // a new chapter: leave room and put up its sign
+      chapter = c.dataset.chapter;
+      const top = Math.max(y, bottom.left + 30, bottom.right + 30) + (i === 0 ? 30 : 10);
+      sign(chapter, top);
+      y = top + (wide ? 60 : 50);
+    }
     const side = wide ? (i % 2 === 0 ? 'right' : 'left') : 'right';
     c.style.width = cardW + 'px';
     const h = c.offsetHeight;
@@ -120,9 +139,13 @@ function layoutRoad() {
     bottom[side] = y + h;
     y += wide ? Math.max(110, h * 0.55) : h + 34;
   });
-  const H = Math.max(bottom.left, bottom.right) + (wide ? 90 : 40);
+  const endY = Math.max(bottom.left, bottom.right) + (wide ? 50 : 34);
+  sign('end', endY);
+  const H = endY + (wide ? 70 : 50);
   road.style.height = H + 'px';
-  const pts = [{ x: cx, y: 0 }, ...stops, { x: cx, y: H }];
+  // signs sit on the centre line, so the road passes straight through them
+  const pts = [{ x: cx, y: 0 }, ...[...stops, ...marks.map(m => ({ x: cx, y: m.y + 14 }))].sort((a, b) => a.y - b.y), { x: cx, y: H }];
+  for (const m of marks) { signs[m.k].style.left = cx + 'px'; }
   let d = `M${pts[0].x},${pts[0].y}`;
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i], m = (b.y - a.y) / 2;
@@ -282,11 +305,11 @@ const STORIES = {
     outcome: 'A live AI-powered recruitment product with its own backend.',
   },
   'baza-rmb': {
-    ctx: 'Working prototype · team project',
+    ctx: 'Rwanda Mining Week 2026 · Rwanda Coding Academy team',
     sum: 'A chatbot that answers questions about Rwanda’s mining sector from real documents.',
     problem: 'Public information exists, but it sits in documents that are hard to search for someone who just needs an answer.',
     decision: 'Grounded answers with guardrails: emergencies are handled by rules first, legal interpretation is declined and routed to a person, and weak matches get “I don’t have that yet”.',
-    outcome: 'An embeddable widget, a grounded-answer API, case tracking and an admin portal, with end-to-end checks for the demo scenarios.',
+    outcome: 'An embeddable widget, a grounded-answer API, case tracking and an admin portal, with end-to-end checks for the demo scenarios. Presented and demoed live at Rwanda Mining Week 2026 (9–11 December, Kigali Convention Centre).',
   },
   'eco-girls': {
     ctx: 'Girl in Bloom Global Ambassador Program 2026 · Gender Avengers',
@@ -397,6 +420,7 @@ const ITEMS = [
   { k: 'section', label: 'things i’ve built', hint: 'the road', run: () => goto('#work') },
   { k: 'section', label: 'about me', hint: 'and recognition', run: () => goto('#about') },
   { k: 'section', label: 'recognition', hint: 'Technovation, Girl in Bloom, NASA Space Apps…', run: () => goto('.awards') },
+  { k: 'section', label: 'on stage', hint: 'public speaking, Rwanda Mining Week 2026 pitch, Technovation', run: () => goto('#stage') },
   { k: 'section', label: 'things i believe in', hint: 'six beliefs', run: () => goto('.beliefs') },
   { k: 'section', label: 'what i build with', hint: 'tools', run: () => goto('.tools') },
   { k: 'section', label: 'let’s talk', hint: 'contact', run: () => goto('#contact') },
