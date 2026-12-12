@@ -131,7 +131,7 @@
   document.addEventListener('pointerleave', () => buddy.classList.remove('on'));
   addEventListener('pointerdown', e => {
     const near = Math.hypot(e.clientX - bx, e.clientY - by);
-    if (near < 22) { guideNext(); return; }                         // a tap right on it: it leads the way
+    if (near < 22) { window.openGuide ? window.openGuide() : guideNext(); return; }   // a tap right on it opens the guide
     if (near < 70) {
       buddy.classList.remove('hop'); void buddy.offsetWidth; buddy.classList.add('hop', 'wow');
       bvx += (bx - e.clientX) * 0.6 + face * -6; bvy -= 4;           // startled, it leaps away
@@ -150,9 +150,10 @@
     bubble.classList.add('show'); clearTimeout(hideT);
     hideT = setTimeout(() => bubble.classList.remove('show'), ms);
   }
+  window.buddySay = say;
   const tint = c => buddy.style.setProperty('--buddy', c);
   const PLACES = [
-    { el: document.querySelector('.hero'), c: '#722f37', tip: 'Muraho! I’m your guide. Scroll down and I’ll show you the road.' },
+    { el: document.querySelector('.hero'), c: '#722f37', tip: 'Muraho! Lost? Click me and I’ll guide you.' },
     { el: document.getElementById('work'), c: '#8a3a44', tip: 'This road runs oldest to newest. Hover a stop and I’ll tell you its name.' },
     { el: document.getElementById('about'), c: '#5b2430', tip: 'Here’s who she is, and the awards she has won.' },
     { el: document.getElementById('stage'), c: '#111111', tip: 'On stage: pitches and live demos, like Rwanda Mining Week.' },
