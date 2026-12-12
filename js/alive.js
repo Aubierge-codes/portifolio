@@ -142,13 +142,17 @@
   const bubble = document.createElement('div');
   bubble.className = 'b-bubble'; bubble.setAttribute('role', 'status'); bubble.setAttribute('aria-live', 'polite');
   document.body.append(bubble);
-  let hideT = 0, lastSay = '';
-  function say(text, ms = 3600) {
-    if (!text || text === lastSay && bubble.classList.contains('show')) return;
+  let hideT = 0, lastSay = '', lastAt = 0;
+  function say(text, ms = 3600, urgent = false) {
+    if (!text || text === lastSay && bubble.classList.contains('show')) return false;
+    const now = Date.now();
+    if (!urgent && now - lastAt < 3500) return false;                     // never chatter: at least a few seconds between bubbles
+    lastAt = now;
     lastSay = text; bubble.textContent = text;
     bubble.style.transform = `translate(${Math.max(8, Math.min(bx + 22, innerWidth - bubble.offsetWidth - 12)).toFixed(1)}px, ${Math.max(8, by - 54 - bubble.offsetHeight + 30).toFixed(1)}px)`;
     bubble.classList.add('show'); clearTimeout(hideT);
     hideT = setTimeout(() => bubble.classList.remove('show'), ms);
+    return true;
   }
   window.buddySay = say;
   const tint = c => buddy.style.setProperty('--buddy', c);
@@ -166,14 +170,14 @@
     const next = PLACES[Math.min(PLACES.length - 1, here + 1)] || PLACES[0];
     buddy.classList.remove('hop'); void buddy.offsetWidth; buddy.classList.add('hop');
     setTimeout(() => buddy.classList.remove('hop'), 600);
-    say(here >= PLACES.length - 1 ? 'That’s the whole tour. Thanks for visiting!' : 'Follow me!', 1600);
+    say(here >= PLACES.length - 1 ? 'That’s the whole tour. Thanks for visiting!' : 'Follow me!', 1600, true);
     if (here < PLACES.length - 1) next.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   // which section are we in? the one under the middle of the screen
   addEventListener('scroll', () => {
     const mid = innerHeight * 0.45;
     const i = PLACES.findIndex(p => { const r = p.el.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; });
-    if (i !== -1 && i !== here) { here = i; tint(PLACES[i].c); if (m.on) say(PLACES[i].tip); }
+    if (i !== -1 && i !== here) { here = i; tint(PLACES[i].c); if (m.on && !PLACES[i].told && say(PLACES[i].tip)) PLACES[i].told = true; }
   }, { passive: true });
   // whatever you hover, it explains; on the road it also wears each project's colour
   const txt = el => (el ? el.textContent : '').replace(/\s+/g, ' ').trim();
@@ -205,7 +209,7 @@
     ['.tag .pill', el => txt(el) + '.'],
     ['h2, h3.sub', el => { const p = PLACES.find(p => p.el.contains(el)); return p ? p.tip : txt(el); }],
   ];
-  let lastExplained = null;
+  let lastExplained = null, restT = 0; const told = new WeakSet();
   document.addEventListener('pointerover', e => {
     const t = e.target; if (!t.closest) return;
     // colour
@@ -216,11 +220,20 @@
     // explanation: the most specific thing under the pointer wins
     for (const [sel, fn] of RULES) {
       const el = t.closest(sel);
-      if (el) { if (el !== lastExplained) { lastExplained = el; const msg = fn(el); if (msg) say(msg, Math.min(5200, 1800 + msg.length * 28)); } return; }
+      if (el) {
+        if (el === lastExplained) return;
+        lastExplained = el; clearTimeout(restT);
+        if (told.has(el)) return;                                     // each thing is explained only once
+        restT = setTimeout(() => {                                    // only when the pointer rests on it for a moment
+          if (lastExplained !== el) return;
+          const msg = fn(el); if (msg && say(msg, Math.min(4800, 1600 + msg.length * 26))) told.add(el);
+        }, 800);
+        return;
+      }
     }
   });
   document.addEventListener('pointerout', e => {
-    if (lastExplained && !(e.relatedTarget && lastExplained.contains(e.relatedTarget))) lastExplained = null;
+    if (lastExplained && !(e.relatedTarget && lastExplained.contains(e.relatedTarget))) { lastExplained = null; clearTimeout(restT); }
     if (e.target.closest && e.target.closest('.projects > li') && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.projects > li'))) tint(PLACES[here]?.c || '#722f37');
   });
   // a first hello, and the search shortcut once they've looked around
