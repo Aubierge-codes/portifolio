@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aubierge Umurerwa · Software, AI &amp; Embedded Systems</title>
-<meta name="description" content="Aubierge Umurerwa, a developer from Kigali studying Software Development and Embedded Systems at Rwanda Coding Academy. UmucoCore, Gwiza, Baza-RMB AI and more.">
+<meta name="description" content="Aubierge Umurerwa, a developer from Kigali studying Software Development and Embedded Systems at Rwanda Coding Academy. UmucoCore, HerIngress, Zero Bite, Gwiza, Baza-RMB AI and more.">
 <meta name="author" content="Aubierge Umurerwa">
 <meta name="theme-color" content="#722f37">
 <link rel="canonical" href="https://portifolio-sigma-ashy-51.vercel.app/">
@@ -72,6 +72,7 @@
   </nav>
   <div class="top-right">
     <span>kigali · <span id="clock">--:--</span></span>
+    <button class="toggle" type="button" data-search aria-label="Search the portfolio" aria-keyshortcuts="Control+K Meta+K">⌕ <kbd>ctrl k</kbd></button>
     <button class="toggle" id="theme" type="button" aria-label="Toggle dark mode">◐ dark</button>
   </div>
 </header>
@@ -91,6 +92,10 @@
 
   <section id="work" data-flow>
     <h2>things i've built</h2>
+    <div class="road-filter" role="group" aria-label="Show projects by kind">
+      <button type="button" data-f="all" aria-pressed="true">everything</button><button type="button" data-f="ai" aria-pressed="false">ai</button><button type="button" data-f="web" aria-pressed="false">web</button><button type="button" data-f="hardware" aria-pressed="false">hardware</button><button type="button" data-f="3d" aria-pressed="false">3d</button><button type="button" data-f="culture" aria-pressed="false">culture</button>
+      <span class="road-count" aria-live="polite"></span>
+    </div>
     <div class="road">
       <svg class="road-svg" aria-hidden="true">
         <path class="r r-shoulder"/><g class="ties"></g><path class="r r-edge"/><path class="r r-progress"/><path class="r r-lane"/>
@@ -98,43 +103,76 @@
         <circle class="car" r="9"/>
       </svg>
       <ul class="projects">
-        <li>
+        <li data-id="umucocore" data-tags="culture web ai">
           <span class="ico logo"><img src="assets/umucocore.svg" alt="UmucoCore logo"></span>
           <div>
             <span class="name"><a href="https://umucocore.rw" target="_blank" rel="noopener">UmucoCore</a></span>
             <span class="desc">— a digital home for Rwanda&#x27;s living heritage: stories, proverbs, music, Kwibuka</span>
             <span class="stack">react · node · postgres · EN/RW/FR</span>
             <span class="links"><a href="https://umucocore.rw" target="_blank" rel="noopener">live ↗</a></span>
+            <button class="more" type="button" data-detail="umucocore">the story →</button>
           </div>
         </li>
-        <li>
+        <li data-id="heringress" data-tags="ai web">
+          <span class="ico logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="url(#lg-pearl)"/><path d="M18 52V30a14 14 0 0 1 28 0v22z" fill="#722f37"/><path d="M24 52V31a8 8 0 0 1 16 0v21z" fill="#000"/><circle cx="35" cy="42" r="1.8" fill="#fff"/><path d="M47 11l1.8 4 4 1.8-4 1.8-1.8 4-1.8-4-4-1.8 4-1.8z" fill="#722f37"/><rect width="64" height="32" rx="16" fill="url(#lg-gloss)"/><rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="1.5"/></svg></span>
+          <div>
+            <span class="name"><a href="https://github.com/Aubierge-codes/Asha-ai-frontend" target="_blank" rel="noopener">HerIngress</a></span>
+            <span class="desc">— an AI guide that helps young women find real opportunities · Technovation 2026 semifinalist</span>
+            <span class="stack">react · node · mongodb · openai api</span>
+            <span class="links"><a href="https://github.com/Aubierge-codes/Asha-ai-frontend" target="_blank" rel="noopener">frontend ↗</a> <a href="https://github.com/Aubierge-codes/Asha-ai-backend" target="_blank" rel="noopener">backend ↗</a></span>
+            <button class="more" type="button" data-detail="heringress">the story →</button>
+          </div>
+        </li>
+        <li data-id="zero-bite" data-tags="ai hardware">
+          <span class="ico logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="url(#lg-ink)"/><path d="M32 10c-9 0-16 7-16 16 0 12 16 28 16 28s16-16 16-28c0-9-7-16-16-16z" fill="#fff"/><path d="M32 17c4 6 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7 7-13z" fill="url(#lg-wine)"/><path d="M22 40 42 20" stroke="#000" stroke-width="3" stroke-linecap="round"/><rect width="64" height="32" rx="16" fill="url(#lg-gloss)"/></svg></span>
+          <div>
+            <span class="name"><a href="https://github.com/Aubierge-codes/Zero-bite" target="_blank" rel="noopener">Zero Bite</a></span>
+            <span class="desc">— exploring malaria risk in Gisagara with environmental data and a Raspberry Pi · NASA Space Apps 2026</span>
+            <span class="stack">python · fastapi · machine learning · raspberry pi</span>
+            <span class="links"><a href="https://github.com/Aubierge-codes/Zero-bite" target="_blank" rel="noopener">code ↗</a></span>
+            <button class="more" type="button" data-detail="zero-bite">the story →</button>
+          </div>
+        </li>
+        <li data-id="gwiza" data-tags="ai web">
           <span class="ico logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="url(#lg-wine)"/><path d="M43 22.5A14 14 0 1 0 46 33H33" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 12l1.6 3.6 3.6 1.6-3.6 1.6L46 22.4l-1.6-3.6-3.6-1.6 3.6-1.6z" fill="#fff"/><rect width="64" height="32" rx="16" fill="url(#lg-gloss)"/></svg></span>
           <div>
             <span class="name"><a href="https://umurava-frontend-orpin.vercel.app" target="_blank" rel="noopener">Gwiza</a></span>
             <span class="desc">— an AI-powered recruitment platform: jobs, candidates and smart matching</span>
             <span class="stack">next.js · tailwind · node · jwt</span>
             <span class="links"><a href="https://umurava-frontend-orpin.vercel.app" target="_blank" rel="noopener">live ↗</a> <a href="https://github.com/Aubierge-codes/Gwiza-frontend" target="_blank" rel="noopener">code ↗</a></span>
+            <button class="more" type="button" data-detail="gwiza">the story →</button>
           </div>
         </li>
-        <li>
+        <li data-id="baza-rmb" data-tags="ai">
           <span class="ico logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="url(#lg-ink)"/><path d="M14 16h36a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H28l-9 8v-8h-5a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4z" fill="#fff"/><path d="M26 25h12l4 5-10 10-10-10z" fill="url(#lg-wine)"/><path d="M22 30h20M30 25l2 15 2-15" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/><rect width="64" height="32" rx="16" fill="url(#lg-gloss)"/></svg></span>
           <div>
             <span class="name"><a href="https://github.com/Aubierge-codes/rmb" target="_blank" rel="noopener">Baza-RMB AI</a></span>
             <span class="desc">— a chatbot for the mining sector: embeddable widget, grounded answers, case tracking, admin portal</span>
             <span class="stack">python · ai · shadow-dom widget</span>
             <span class="links"><a href="https://github.com/Aubierge-codes/rmb" target="_blank" rel="noopener">code ↗</a></span>
+            <button class="more" type="button" data-detail="baza-rmb">the story →</button>
           </div>
         </li>
-        <li>
+        <li data-id="eco-girls" data-tags="web">
           <span class="ico logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="url(#lg-pearl)"/><circle cx="32" cy="17" r="6" fill="#722f37"/><path d="M32 26c10 2 14 10 12 22-10 0-15-6-12-22z" fill="#722f37"/><path d="M32 26c-10 2-14 10-12 22 10 0 15-6 12-22z" fill="#000"/><path d="M32 30v20" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><rect width="64" height="32" rx="16" fill="url(#lg-gloss)"/><rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="1.5"/></svg></span>
           <div>
             <span class="name"><a href="https://she-leads-front.vercel.app" target="_blank" rel="noopener">Eco Girls Collective</a></span>
             <span class="desc">— a public website with donations, plus a staff dashboard behind login</span>
             <span class="stack">next.js 16 · react 19 · tailwind 4</span>
             <span class="links"><a href="https://she-leads-front.vercel.app" target="_blank" rel="noopener">live ↗</a> <a href="https://github.com/Aubierge-codes/She-leads-front" target="_blank" rel="noopener">code ↗</a></span>
+            <button class="more" type="button" data-detail="eco-girls">the story →</button>
           </div>
         </li>
-        <li>
+        <li data-id="kinetiq" data-tags="hardware">
+          <span class="ico logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="url(#lg-wine)"/><rect x="10" y="44" width="44" height="8" rx="2" fill="#000" opacity=".45"/><path d="M36 8 20 34h11l-4 18 17-28H33z" fill="#fff"/><rect width="64" height="32" rx="16" fill="url(#lg-gloss)"/></svg></span>
+          <div>
+            <span class="name">KinetiQ</span>
+            <span class="desc">— footsteps become energy, and energy becomes readable data. I was the data analyst</span>
+            <span class="stack">piezo tiles · nodemcu esp-12e · streamlit</span>
+            <button class="more" type="button" data-detail="kinetiq">the story →</button>
+          </div>
+        </li>
+        <li data-id="ember" data-tags="web">
           <span class="ico logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="url(#lg-ink)"/><path d="M32 10c3 9 14 14 14 27a14 14 0 0 1-28 0c0-7 4-11 7-15 1 4 3 6 5 6 0-6-1-12 2-18z" fill="url(#lg-flame)"/><circle cx="32" cy="40" r="5" fill="#000" opacity=".35"/><rect width="64" height="32" rx="16" fill="url(#lg-gloss)"/></svg></span>
           <div>
             <span class="name"><a href="https://github.com/Aubierge-codes/ember" target="_blank" rel="noopener">Ember</a></span>
@@ -143,7 +181,7 @@
             <span class="links"><a href="https://github.com/Aubierge-codes/ember" target="_blank" rel="noopener">code ↗</a></span>
           </div>
         </li>
-        <li>
+        <li data-id="kandt" data-tags="3d culture">
           <span class="ico logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="url(#lg-wine)"/><path d="M32 12 50 22v20L32 52 14 42V22z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 22l18 10 18-10M32 32v20" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 30v10M26 33v10" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/><rect width="64" height="32" rx="16" fill="url(#lg-gloss)"/></svg></span>
           <div>
             <span class="name">Kandt House 3D</span>
@@ -151,7 +189,7 @@
             <span class="stack">blender python · three.js · glTF</span>
           </div>
         </li>
-        <li>
+        <li data-id="tourism" data-tags="web culture">
           <span class="ico logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="url(#lg-pearl)"/><circle cx="42" cy="22" r="6" fill="#722f37"/><path d="M8 48c6-10 10-14 15-14s7 6 11 6 8-12 14-12 8 8 8 20z" fill="#000"/><path d="M8 52c8-6 14-8 22-6s16 2 26-2v12H8z" fill="#3a3a3a"/><rect width="64" height="32" rx="16" fill="url(#lg-gloss)"/><rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="1.5"/></svg></span>
           <div>
             <span class="name">UmucoCore Tourism</span>
@@ -159,7 +197,7 @@
             <span class="stack">react · server-side access control</span>
           </div>
         </li>
-        <li>
+        <li data-id="running-child" data-tags="3d">
           <span class="ico logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="url(#lg-ink)"/><path d="M36 16 50 24v16l-14 8-14-8V24z" fill="#fff"/><path d="M22 24l14 8 14-8M36 32v16" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.5"/><path d="M36 32v16l-14-8V24z" fill="url(#lg-wine)"/><path d="M8 28h9M6 35h10M9 42h8" stroke="#fff" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round"/><rect width="64" height="32" rx="16" fill="url(#lg-gloss)"/></svg></span>
           <div>
             <span class="name"><a href="https://github.com/Aubierge-codes/3d-running-child" target="_blank" rel="noopener">3D Running Child</a></span>
@@ -168,7 +206,7 @@
             <span class="links"><a href="https://github.com/Aubierge-codes/3d-running-child" target="_blank" rel="noopener">code ↗</a></span>
           </div>
         </li>
-        <li>
+        <li data-id="she-thrives" data-tags="web">
           <span class="ico logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="url(#lg-wine)"/><path d="M40 18c-6-4-17-2-17 6 0 9 18 7 18 16 0 8-12 10-19 5" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><path d="M40 18c2-6 8-8 12-7-1 5-5 8-12 7z" fill="#fff"/><rect width="64" height="32" rx="16" fill="url(#lg-gloss)"/></svg></span>
           <div>
             <span class="name"><a href="https://she-thrives.vercel.app" target="_blank" rel="noopener">She Thrives</a></span>
@@ -177,16 +215,16 @@
             <span class="links"><a href="https://she-thrives.vercel.app" target="_blank" rel="noopener">live ↗</a> <a href="https://github.com/Aubierge-codes/She-Thrives" target="_blank" rel="noopener">code ↗</a></span>
           </div>
         </li>
-        <li>
+        <li data-id="expense" data-tags="web">
           <span class="ico logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="url(#lg-pearl)"/><rect x="12" y="36" width="8" height="14" rx="2" fill="#000"/><rect x="24" y="28" width="8" height="22" rx="2" fill="#000"/><rect x="36" y="20" width="8" height="30" rx="2" fill="#000"/><circle cx="48" cy="16" r="7" fill="#722f37"/><path d="M48 12.5v7M46 14h3.2a1.5 1.5 0 0 1 0 3H46.8a1.5 1.5 0 0 0 0 3H50" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><rect width="64" height="32" rx="16" fill="url(#lg-gloss)"/><rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="1.5"/></svg></span>
           <div>
-            <span class="name"><a href="https://expensetrackeraubi.vercel.app" target="_blank" rel="noopener">Expense Tracker</a></span>
+            <span class="name"><a href="https://github.com/Aubierge-codes/Expense-tracker" target="_blank" rel="noopener">Expense Tracker</a></span>
             <span class="desc">— add, view and delete expenses by category</span>
             <span class="stack">node · express · ejs</span>
-            <span class="links"><a href="https://expensetrackeraubi.vercel.app" target="_blank" rel="noopener">live ↗</a> <a href="https://github.com/Aubierge-codes/Expense-tracker" target="_blank" rel="noopener">code ↗</a></span>
+            <span class="links"><a href="https://github.com/Aubierge-codes/Expense-tracker" target="_blank" rel="noopener">code ↗</a></span>
           </div>
         </li>
-        <li>
+        <li data-id="juiceblend" data-tags="web">
           <span class="ico logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="url(#lg-wine)"/><path d="M19 18h26l-3.5 32a3 3 0 0 1-3 2.6h-13a3 3 0 0 1-3-2.6z" fill="#fff"/><path d="M21 30c6-3 9 3 15 0s6-2 8-1l-2.4 21a2 2 0 0 1-2 1.8H25.4a2 2 0 0 1-2-1.8z" fill="#722f37"/><path d="M36 18l6-9h6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect width="64" height="32" rx="16" fill="url(#lg-gloss)"/></svg></span>
           <div>
             <span class="name"><a href="https://github.com/Aubierge-codes/JuiceBlend" target="_blank" rel="noopener">JuiceBlend</a></span>
@@ -195,12 +233,13 @@
             <span class="links"><a href="https://github.com/Aubierge-codes/JuiceBlend" target="_blank" rel="noopener">code ↗</a></span>
           </div>
         </li>
-        <li>
-          <span class="ico logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="url(#lg-ink)"/><path d="M10 50V24l22-12 22 12v26" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><rect x="18" y="28" width="28" height="12" rx="2" fill="url(#lg-wine)"/><path d="M8 50h48" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M24 34h16" stroke="#fff" stroke-width="2" stroke-linecap="round"/><rect width="64" height="32" rx="16" fill="url(#lg-gloss)"/></svg></span>
+        <li data-id="staffnet" data-tags="web">
+          <span class="ico logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="url(#lg-ink)"/><rect x="14" y="12" width="36" height="42" rx="5" fill="#fff"/><rect x="26" y="9" width="12" height="7" rx="2" fill="url(#lg-wine)"/><circle cx="32" cy="27" r="6" fill="url(#lg-wine)"/><path d="M21 44c2-6 6-9 11-9s9 3 11 9" fill="url(#lg-wine)"/><path d="M38 47l3 3 6-7" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect width="64" height="32" rx="16" fill="url(#lg-gloss)"/></svg></span>
           <div>
-            <span class="name">RMW 2026 booth</span>
-            <span class="desc">— print-ready booth &amp; pavilion artwork, generated with python instead of photoshop</span>
-            <span class="stack">python · pdf · print design</span>
+            <span class="name"><a href="https://staffnet.innov.rw" target="_blank" rel="noopener">StaffNet</a></span>
+            <span class="desc">— a school staff portal: attendance, lessons’ tracking, daily student check-in, permissions, discipline and audit logs</span>
+            <span class="stack">react · rest api · jwt · charts · pdf &amp; csv reports</span>
+            <span class="links"><a href="https://staffnet.innov.rw" target="_blank" rel="noopener">live ↗</a></span>
           </div>
         </li>
       </ul>
@@ -214,9 +253,12 @@
     <p>I work in English, French and Kinyarwanda, and I'm open to internships and to collaborations on useful problems.</p>
     <h3 class="sub">recognition</h3>
     <ul class="awards">
-      <li><span>Technovation</span>Semifinalist, 2026</li>
-      <li><span>Girl in Bloom</span>Global Ambassador, 2026</li>
+      <li><span>Technovation</span>Semifinalist, 2026, as Team Dev Girls <button class="aw-link" type="button" data-detail="heringress">with HerIngress →</button></li>
+      <li><span>Girl in Bloom</span>Global Ambassador, 2026 <button class="aw-link" type="button" data-detail="eco-girls">Eco Girls Collective →</button></li>
+      <li><span>NASA Space Apps</span>Participant, 2026 <button class="aw-link" type="button" data-detail="zero-bite">with Zero Bite →</button></li>
+      <li><span>Code for Impact</span>Top 50 <button class="aw-link" type="button" data-detail="umucocore">with UmucoCore →</button></li>
       <li><span>AIMS</span>National Mathematics Summer Camp, 2025</li>
+      <li><span>AI Hackathon</span>Finalist</li>
       <li><span>First LEGO League</span>Rwanda</li>
       <li><span>Rwanda Mathematics Competition</span>Participant</li>
       <li><span>ILEAD</span>Leadership training</li>
@@ -250,6 +292,7 @@
     <p>building something for Rwanda, or something that should be? say muraho. Email is the fastest way to reach me.</p>
     <div class="contact">
       <a class="btn primary" href="mailto:aubierge7557@gmail.com">aubierge7557@gmail.com</a>
+      <button class="btn" type="button" data-copy>copy email</button>
       <a class="btn" href="https://github.com/Aubierge-codes" target="_blank" rel="noopener">github</a>
       <a class="btn" href="https://www.linkedin.com/in/aubierge-umurerwa/" target="_blank" rel="noopener">linkedin</a>
     </div>
@@ -261,6 +304,14 @@
     <span>Aubierge Umurerwa © <span id="year">2026</span> · made in Kigali, by hand · <a href="#top">back to top ↑</a></span>
   </footer>
 </main>
+
+<dialog class="story" id="story" aria-labelledby="story-name"></dialog>
+<dialog class="search" id="search" aria-label="Search the portfolio">
+  <input id="search-input" type="text" placeholder="jump to a project or section…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="search-list" aria-autocomplete="list">
+  <ul id="search-list" role="listbox" aria-label="Results"></ul>
+  <p class="search-foot"><span>↑↓ move</span><span>↵ go</span><span>esc close</span></p>
+</dialog>
+<p class="toast" role="status" aria-live="polite"></p>
 
 <script src="js/main.js"></script>
 </body>
