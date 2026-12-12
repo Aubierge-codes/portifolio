@@ -165,7 +165,12 @@ function layoutRoad() {
   stops.forEach(s => {
     s.line = mk('line', { x1: s.x, y1: s.y, x2: s.tx, y2: s.y }, t);
     s.knot = mk('circle', { cx: s.tx, cy: s.y, r: 5 }, t);
-    s.dot = mk('circle', { cx: s.x, cy: s.y, r: wide ? 11 : 6 }, g);
+    // a numbered map pin at each stop, its point aimed at the card
+    const r = wide ? 14 : 10, dir = s.tx > s.x ? 1 : -1, n = stops.indexOf(s) + 1;
+    s.dot = mk('g', { class: 'pin', transform: `translate(${s.x} ${s.y})` }, g);
+    mk('path', { d: `M0 ${-r}A${r} ${r} 0 1 ${dir > 0 ? 0 : 1} 0 ${r}C${dir * r * 0.7} ${r} ${dir * r * 1.15} ${r * 0.45} ${dir * r * 1.7} 0C${dir * r * 1.15} ${-r * 0.45} ${dir * r * 0.7} ${-r} 0 ${-r}Z` }, s.dot);
+    const num = mk('text', { x: 0, y: 0, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, s.dot);
+    num.textContent = n;
   });
   car.setAttribute('r', wide ? 13 : 7);
   drive();
@@ -283,7 +288,7 @@ const STORIES = {
     problem: 'Opportunities for young people are scattered across many sites, and girls without a mentor rarely hear about them.',
     part: 'Full-stack development and AI interaction design.',
     decision: 'An AI assistant that guides, instead of another static list.',
-    outcome: 'Technovation 2026 Semifinalist.',
+    outcome: 'Technovation 2026 Semifinalist, which led to my role as Technovation Ambassador for the 2026–2027 challenge.',
     team: 'Mutimutuje Hope Nancy Mizero, Shimirwa Teta Sonia and Aubierge Umurerwa',
     mentor: 'Hilaire Hatangimbabazi',
   },
@@ -419,7 +424,7 @@ const ITEMS = [
     run: () => STORIES[c.dataset.id] ? openStory(c.dataset.id) : showCard(c) })),
   { k: 'section', label: 'things i’ve built', hint: 'the road', run: () => goto('#work') },
   { k: 'section', label: 'about me', hint: 'and recognition', run: () => goto('#about') },
-  { k: 'section', label: 'recognition', hint: 'Technovation, Girl in Bloom, NASA Space Apps…', run: () => goto('.awards') },
+  { k: 'section', label: 'recognition', hint: 'Technovation semifinalist & 2026–2027 ambassador, Girl in Bloom, NASA Space Apps…', run: () => goto('.awards') },
   { k: 'section', label: 'on stage', hint: 'public speaking, Rwanda Mining Week 2026 pitch, Technovation', run: () => goto('#stage') },
   { k: 'section', label: 'things i believe in', hint: 'six beliefs', run: () => goto('.beliefs') },
   { k: 'section', label: 'what i build with', hint: 'tools', run: () => goto('.tools') },
