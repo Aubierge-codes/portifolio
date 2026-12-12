@@ -284,12 +284,24 @@ flow();
 // A field that isn't known is simply left out.
 const STORIES = {
   umucocore: {
-    ctx: 'Team project · 2026',
-    sum: 'Rwandan culture, places and stories, explored in one multilingual home.',
+    ctx: 'Team lead · Rwandan Code Hills 1001 (Nazli Tech School × Women in Tech Rwanda) · 2026',
+    sum: 'Rwandan culture, places and stories, explored in one multilingual home. Rooted in Culture. Inspired by Nature.',
     problem: 'Cultural stories, places and maps live in separate tools, and much of it is only passed on by voice.',
-    part: 'Full-stack development of a multilingual cultural platform (EN · RW · FR). I joined the visitor experiences into one app with server-side access control and plans, and ran a security audit: verified Google sign-in tokens, limited OTP attempts and locked admin-only routes.',
+    part: 'I led the UmucoCore team. On the build, I did full-stack development of a multilingual cultural platform (EN · RW · FR): I joined the visitor experiences into one app with server-side access control and plans, and ran a security audit: verified Google sign-in tokens, limited OTP attempts and locked admin-only routes.',
     decision: 'Pair structured cultural content with maps and an AI guide concept, instead of another static archive.',
-    outcome: 'Live at umucocore.rw, and recognised in the Code for Impact Top 50.',
+    outcome: 'Live at umucocore.rw and in the Code for Impact Top 50. We presented it at the Code Hills 1001 graduation on 9 October 2026, it was selected for the official Product Refinement Phase, and the team joined the White Digital Space NTS Talent Network. Its mobile app, CodeHills, is now on Google Play.',
+    team: 'Mutimutuje Hope, Shimirwa Teta Sonia, Nancy Mizero, Isingizwe Kwizera Blaise, Isezerano Forever Hyacinthe and Aubierge Umurerwa (Team Eclat)',
+    mentor: 'Irasubiza Saly Nelson, with Alisia Habibi and Margo Lorusso',
+  },
+  codehills: {
+    ctx: 'Team Eclat · UmucoCore · Rwandan Code Hills 1001',
+    sum: 'Rwanda’s cultural heritage, stories and traditional crafts, in your pocket.',
+    problem: 'Rwanda’s stories, places and local crafts are hard to find in one place, especially for young people on their phones.',
+    part: 'Leading the UmucoCore team that built it, from the first idea through refining, testing and preparing it for the Play Store.',
+    decision: 'Bring stories, places to explore, local creations to shop and business ideas into one free mobile app.',
+    outcome: 'Live on Google Play, free to download. A proud milestone in the UmucoCore journey.',
+    team: 'Mutimutuje Hope, Shimirwa Teta Sonia, Nancy Mizero, Isingizwe Kwizera Blaise, Isezerano Forever Hyacinthe and Aubierge Umurerwa',
+    mentor: 'Irasubiza Saly Nelson, with Alisia Habibi and Margo Lorusso',
   },
   heringress: {
     ctx: 'Technovation 2026 · Team Dev Girls',
@@ -331,7 +343,7 @@ const STORIES = {
     aka: 'also called SHE Leads',
     sum: 'Climate-action data for communities, led by girls.',
     problem: 'Flooding and waste shape the conditions girls grow up in.',
-    part: 'Product and technology.',
+    part: 'Product and technology: the public website, and its backend API (NestJS, Prisma and PostgreSQL) with staff login, admin and manager roles, soft deletes and a 64-check security and behaviour test.',
     decision: 'A dashboard that turns local data into community action, next to a public site with donations.',
     outcome: 'Climate awareness, girls’ leadership and usable software.',
     team: 'The Gender Avengers',
