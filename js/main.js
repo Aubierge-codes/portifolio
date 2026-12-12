@@ -1,4 +1,5 @@
-// Aubierge Umurerwa, portfolio behaviour: theme, loader, the road, reveal, toys and the comet cursor.
+// Aubierge Umurerwa, portfolio behaviour: theme, loader, the road (with filters and project stories),
+// search, reveal, toys and the comet cursor.
 // Kigali clock (CAT, UTC+2)
 const clock = document.getElementById('clock');
 const tick = () => clock.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Africa/Kigali', hour: '2-digit', minute: '2-digit' });
@@ -105,7 +106,7 @@ function layoutRoad() {
   let y = wide ? 90 : 40;
   const bottom = { left: 0, right: 0 };
   stops = [];
-  cards.forEach((c, i) => {
+  cards.filter(c => !c.hidden).forEach((c, i) => {
     const side = wide ? (i % 2 === 0 ? 'right' : 'left') : 'right';
     c.style.width = cardW + 'px';
     const h = c.offsetHeight;
@@ -202,7 +203,12 @@ if (matchMedia('(pointer: fine)').matches && !reduce) {
     const el = e.target.closest('a, button, .projects li');
     let text = '';
     if (el) {
-      if (el.matches('button')) text = 'flip ◐';
+      if (el.matches('[data-detail]')) text = 'read →';
+      else if (el.matches('[data-copy]')) text = 'copy ⧉';
+      else if (el.matches('[data-search]')) text = 'find ⌕';
+      else if (el.matches('[data-f]')) text = 'filter';
+      else if (el.matches('#theme')) text = 'flip ◐';
+      else if (el.matches('button')) text = 'click';
       else if (el.matches('.projects li')) text = el.querySelector('a') ? 'visit ↗' : 'built ✓';
       else if (el.href && el.href.startsWith('mailto')) text = 'say hi';
       else text = 'open ↗';
@@ -254,3 +260,214 @@ layoutRoad();
 document.fonts.ready.then(() => { layoutRoad(); flow(); sizeToys(); driftToys(); });
 sizeToys(); driftToys();   // card heights change once Outfit arrives
 flow();
+
+// ---------- project stories ----------
+// Only facts already recorded in her earlier portfolio, her repositories and the UmucoCore project.
+// A field that isn't known is simply left out.
+const STORIES = {
+  umucocore: {
+    ctx: 'Team project · 2026',
+    sum: 'Rwandan culture, places and stories, explored in one multilingual home.',
+    problem: 'Cultural stories, places and maps live in separate tools, and much of it is only passed on by voice.',
+    part: 'Full-stack development of a multilingual cultural platform (EN · RW · FR). I joined the visitor experiences into one app with server-side access control and plans, and ran a security audit: verified Google sign-in tokens, limited OTP attempts and locked admin-only routes.',
+    decision: 'Pair structured cultural content with maps and an AI guide concept, instead of another static archive.',
+    outcome: 'Live at umucocore.rw, and recognised in the Code for Impact Top 50.',
+  },
+  heringress: {
+    ctx: 'Technovation 2026 · Team Dev Girls',
+    aka: 'also called Asha',
+    sum: 'An AI guide that helps young women find real opportunities.',
+    problem: 'Opportunities for young people are scattered across many sites, and girls without a mentor rarely hear about them.',
+    part: 'Full-stack development and AI interaction design.',
+    decision: 'An AI assistant that guides, instead of another static list.',
+    outcome: 'Technovation 2026 Semifinalist.',
+    team: 'Mutimutuje Hope Nancy Mizero, Shimirwa Teta Sonia and Aubierge Umurerwa',
+    mentor: 'Hilaire Hatangimbabazi',
+  },
+  'zero-bite': {
+    ctx: 'NASA Space Apps 2026',
+    sum: 'Exploring malaria risk in Gisagara with environmental data and hardware.',
+    problem: 'Malaria risk data is spread across many environmental sources, and rarely reaches people in time to act.',
+    part: 'Data collection, prediction tooling and the messaging channels for alerts.',
+    decision: 'Link machine learning to real environmental data and a Raspberry Pi field station.',
+    outcome: 'Systems work beyond the browser, without medical overclaims.',
+    note: 'Zero Bite gives predictive environmental insights. It does not diagnose malaria or any other condition.',
+  },
+  gwiza: {
+    ctx: 'Frontend + separate API',
+    sum: 'Recruitment that connects people and roles through clear workflows.',
+    problem: 'Hiring needs structure so the right people and roles can meet.',
+    part: 'Frontend and backend development across two repositories.',
+    decision: 'Split the product into a frontend and a separate API.',
+    outcome: 'A live AI-powered recruitment product with its own backend.',
+  },
+  'baza-rmb': {
+    ctx: 'Working prototype · team project',
+    sum: 'A chatbot that answers questions about Rwanda’s mining sector from real documents.',
+    problem: 'Public information exists, but it sits in documents that are hard to search for someone who just needs an answer.',
+    decision: 'Grounded answers with guardrails: emergencies are handled by rules first, legal interpretation is declined and routed to a person, and weak matches get “I don’t have that yet”.',
+    outcome: 'An embeddable widget, a grounded-answer API, case tracking and an admin portal, with end-to-end checks for the demo scenarios.',
+  },
+  'eco-girls': {
+    ctx: 'Girl in Bloom Global Ambassador Program 2026 · Gender Avengers',
+    aka: 'also called SHE Leads',
+    sum: 'Climate-action data for communities, led by girls.',
+    problem: 'Flooding and waste shape the conditions girls grow up in.',
+    part: 'Product and technology.',
+    decision: 'A dashboard that turns local data into community action, next to a public site with donations.',
+    outcome: 'Climate awareness, girls’ leadership and usable software.',
+    team: 'The Gender Avengers',
+    mentor: 'Abigael Anaza-Mark (mentor) and Kudirat Abiola (coach)',
+  },
+  kinetiq: {
+    ctx: 'Hardware + software team',
+    aka: 'also called Piezo Energy Rwanda',
+    sum: 'Footsteps become energy, and energy becomes readable data.',
+    problem: 'Energy prototypes need hardware and data that people can actually read.',
+    part: 'Data analyst on a hardware and software team.',
+    decision: 'Piezo tiles feeding a NodeMCU ESP-12E, reported in Streamlit.',
+    outcome: 'A working bridge between hardware and data.',
+  },
+};
+
+const storyBox = document.getElementById('story');
+const storyIds = cards.filter(c => STORIES[c.dataset.id]).map(c => c.dataset.id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let hashBefore = '';
+
+function openStory(id) {
+  const s = STORIES[id], card = cards.find(c => c.dataset.id === id);
+  if (!s || !card) return;
+  const name = card.querySelector('.name').textContent.trim();
+  const stack = card.querySelector('.stack').textContent.split('·').map(x => x.trim()).filter(Boolean);
+  const links = [...card.querySelectorAll('.links a')].map(a => `<a class="btn${a === card.querySelector('.links a') ? ' primary' : ''}" href="${a.href}" target="_blank" rel="noopener">${esc(a.textContent)}</a>`).join('');
+  const i = storyIds.indexOf(id), prev = storyIds[(i - 1 + storyIds.length) % storyIds.length], next = storyIds[(i + 1) % storyIds.length];
+  const step = (label, text) => text ? `<li><b>${label}</b><span>${esc(text)}</span></li>` : '';
+  const nameOf = k => cards.find(c => c.dataset.id === k).querySelector('.name').textContent.trim();
+  storyBox.innerHTML = `
+    <div class="st-head">
+      <span class="ico">${card.querySelector('.ico').innerHTML}</span>
+      <div><h3 id="story-name">${esc(name)}</h3><p class="st-ctx">${esc(s.ctx)}${s.aka ? ' · ' + esc(s.aka) : ''}</p></div>
+      <button class="st-close" type="button" data-close>close</button>
+    </div>
+    <div class="st-body">
+      <p class="st-sum">${esc(s.sum)}</p>
+      ${s.note ? `<p class="st-note">${esc(s.note)}</p>` : ''}
+      <ol class="st-steps">${step('the problem', s.problem)}${step('my part', s.part)}${step('the key decision', s.decision)}${step('where it landed', s.outcome)}</ol>
+      ${s.team ? `<p class="st-people"><strong>Team:</strong> ${esc(s.team)}${s.mentor ? `<br><strong>Mentor:</strong> ${esc(s.mentor)}` : ''}</p>` : ''}
+      <div class="st-stack">${stack.map(t => `<span class="pill">${esc(t)}</span>`).join('')}</div>
+      ${links ? `<div class="st-links">${links}</div>` : ''}
+    </div>
+    <div class="st-nav"><button type="button" data-detail="${prev}">← ${esc(nameOf(prev))}</button><button type="button" data-detail="${next}">${esc(nameOf(next))} →</button></div>`;
+  storyBox.scrollTop = 0;
+  if (!storyBox.open) { hashBefore = location.hash.startsWith('#story/') ? '' : location.hash; showDialog(storyBox); }
+  storyBox.querySelector('[data-close]').focus();
+  history.replaceState(null, '', '#story/' + id);
+}
+
+// the comet can't draw over a modal, so give the real cursor back while one is open
+function showDialog(d) {
+  const opener = document.activeElement;
+  d.showModal();
+  root.classList.remove('has-cursor');
+  d.addEventListener('close', () => {
+    if (matchMedia('(pointer: fine)').matches && !reduce) root.classList.add('has-cursor');
+    if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
+  }, { once: true });
+}
+[storyBox, document.getElementById('search')].forEach(d => d.addEventListener('click', e => {
+  if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); }
+}));
+storyBox.addEventListener('close', () => { if (location.hash.startsWith('#story/')) history.replaceState(null, '', hashBefore || location.pathname); });
+
+// ---------- road filter ----------
+const filterBar = document.querySelector('.road-filter');
+const countEl = filterBar.querySelector('.road-count');
+function setFilter(f) {
+  filterBar.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
+  cards.forEach(c => { c.hidden = f !== 'all' && !c.dataset.tags.split(' ').includes(f); });
+  const shown = cards.filter(c => !c.hidden).length;
+  countEl.textContent = f === 'all' ? `${cards.length} stops on the road` : `${shown} of ${cards.length} stops`;
+  road.classList.add('refit');
+  layoutRoad(); sizeToys(); driftToys(); flow();
+  setTimeout(() => road.classList.remove('refit'), 700);
+}
+filterBar.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setFilter(b.dataset.f); });
+countEl.textContent = `${cards.length} stops on the road`;
+
+// ---------- search (ctrl/⌘ K or /) ----------
+const searchBox = document.getElementById('search'), sInput = document.getElementById('search-input'), sList = document.getElementById('search-list');
+const goto = sel => document.querySelector(sel).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+function toast(msg) {
+  const t = document.querySelector('.toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+async function copyEmail() {
+  const email = 'aubierge7557@gmail.com';
+  try { await navigator.clipboard.writeText(email); toast('email copied ✓'); } catch { toast(email); }
+}
+function showCard(c) {
+  if (c.hidden) setFilter('all');
+  c.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1800);
+}
+const ITEMS = [
+  ...cards.map(c => ({ k: 'project', label: c.querySelector('.name').textContent.trim(), hint: c.querySelector('.stack').textContent, words: c.querySelector('.desc').textContent,
+    run: () => STORIES[c.dataset.id] ? openStory(c.dataset.id) : showCard(c) })),
+  { k: 'section', label: 'things i’ve built', hint: 'the road', run: () => goto('#work') },
+  { k: 'section', label: 'about me', hint: 'and recognition', run: () => goto('#about') },
+  { k: 'section', label: 'recognition', hint: 'Technovation, Girl in Bloom, NASA Space Apps…', run: () => goto('.awards') },
+  { k: 'section', label: 'things i believe in', hint: 'six beliefs', run: () => goto('.beliefs') },
+  { k: 'section', label: 'what i build with', hint: 'tools', run: () => goto('.tools') },
+  { k: 'section', label: 'let’s talk', hint: 'contact', run: () => goto('#contact') },
+  { k: 'action', label: 'copy my email', hint: 'aubierge7557@gmail.com', run: copyEmail },
+  { k: 'action', label: 'switch light / dark', hint: 'theme', run: () => btn.click() },
+  { k: 'link', label: 'github', hint: 'Aubierge-codes', run: () => open('https://github.com/Aubierge-codes', '_blank', 'noopener') },
+  { k: 'link', label: 'linkedin', hint: 'aubierge-umurerwa', run: () => open('https://www.linkedin.com/in/aubierge-umurerwa/', '_blank', 'noopener') },
+];
+let results = [], sel = 0;
+const norm = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ’']/g, '');
+function renderSearch() {
+  const q = norm(sInput.value.trim());
+  results = ITEMS.map(it => {
+    const l = norm(it.label), all = norm(`${it.label} ${it.hint} ${it.words || ''} ${it.k}`);
+    const score = !q ? (it.k === 'project' ? 1 : .5) : l.startsWith(q) ? 4 : l.includes(q) ? 3 : q.split(/\s+/).every(w => all.includes(w)) ? 2 : 0;
+    return [it, score];
+  }).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([it]) => it);
+  sel = Math.min(sel, Math.max(0, results.length - 1));
+  sList.innerHTML = results.length
+    ? results.map((it, i) => `<li id="sr-${i}" role="option" data-i="${i}" aria-selected="${i === sel}"><span class="k">${it.k}</span><span>${esc(it.label)}</span><small>${esc(it.hint)}</small></li>`).join('')
+    : '<li class="none" role="option" aria-disabled="true">nothing on the road matches that</li>';
+  sInput.setAttribute('aria-activedescendant', results.length ? 'sr-' + sel : '');
+}
+function runResult(it) { searchBox.close(); setTimeout(() => it.run(), 40); }
+function openSearch() { if (storyBox.open) storyBox.close(); sInput.value = ''; sel = 0; renderSearch(); showDialog(searchBox); sInput.focus(); }
+sInput.addEventListener('input', () => { sel = 0; renderSearch(); });
+sInput.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); if (!results.length) return;
+    sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length; renderSearch();
+    document.getElementById('sr-' + sel)?.scrollIntoView({ block: 'nearest' });
+  }
+  if (e.key === 'Enter' && results[sel]) { e.preventDefault(); runResult(results[sel]); }
+});
+sList.addEventListener('click', e => { const li = e.target.closest('[data-i]'); if (li) runResult(results[+li.dataset.i]); });
+if (/Mac|iPhone|iPad/.test(navigator.platform)) document.querySelectorAll('kbd').forEach(k => { k.textContent = '⌘ k'; });
+
+// ---------- one listener for every new button ----------
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-detail]'); if (d) { e.preventDefault(); openStory(d.dataset.detail); return; }
+  if (e.target.closest('[data-close]')) { e.target.closest('dialog').close(); return; }
+  if (e.target.closest('[data-copy]')) { copyEmail(); return; }
+  if (e.target.closest('[data-search]')) openSearch();
+});
+document.addEventListener('keydown', e => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); searchBox.open ? searchBox.close() : openSearch(); }
+  else if (e.key === '/' && !typing && !document.querySelector('dialog[open]')) { e.preventDefault(); openSearch(); }
+});
+
+// deep links: #story/zero-bite opens that project's story
+const fromHash = () => { const m = location.hash.match(/^#story\/([\w-]+)/); if (m && STORIES[m[1]]) openStory(m[1]); };
+addEventListener('hashchange', fromHash);
+if (location.hash.startsWith('#story/')) setTimeout(fromHash, reduce ? 0 : 1700);   // after the loader lifts
