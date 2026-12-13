@@ -755,3 +755,28 @@ html:not(.has-cursor) .b-bubble { display: none; }
 .side-builds .sb-stack { margin-top: 8px; }
 .side-builds .sb-stack .tech span { color: inherit; font-size: inherit; line-height: inherit; }
 .side-builds .sb-when { margin-top: auto; padding-top: 8px; }
+
+/* ---------- a simple bird and its butterflies, flying around ---------- */
+.sky { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+.bird, .fly { position: absolute; left: 0; top: 0; will-change: transform; }
+.bird { width: 38px; height: 26px; margin: -13px 0 0 -19px; }
+.bird svg, .fly svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.bird .b-body { fill: #722f37; }
+.bird .w-front path { fill: #8f3d47; }
+.bird .w-back path { fill: #4a1c22; }
+[data-theme="dark"] .bird .b-body { fill: #c0566a; }
+[data-theme="dark"] .bird .w-front path { fill: #d7798a; }
+[data-theme="dark"] .bird .w-back path { fill: #8f3d47; }
+.bird .w-front, .bird .w-back { transform-box: view-box; transform-origin: 28px 21px; animation: flap-w .32s ease-in-out infinite alternate; }
+.bird .w-back { animation-delay: -.04s; }
+.bird.glide .w-front, .bird.glide .w-back { animation-play-state: paused; }
+@keyframes flap-w { from { transform: scaleY(1); } to { transform: scaleY(-.55); } }
+.fly { width: 18px; height: 15px; margin: -7px 0 0 -9px; opacity: .9; }
+.fly .fw { transform-box: view-box; transform-origin: 15px 12px; animation: flutter .18s ease-in-out infinite alternate; }
+.fly .fw.r { animation-delay: -.09s; }
+.fly-0 .fw path { fill: #c0566a; }
+.fly-1 .fw path { fill: #e8a0ac; }
+.fly-2 .fw path { fill: #722f37; }
+[data-theme="dark"] .fly-2 .fw path { fill: #f3c4cc; }
+@keyframes flutter { from { transform: scaleX(1); } to { transform: scaleX(.25); } }
+@media (max-width: 600px) { .bird { width: 30px; height: 21px; } .fly { width: 14px; height: 12px; } }
