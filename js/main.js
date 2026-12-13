@@ -291,7 +291,7 @@ const STORIES = {
     decision: 'Pair structured cultural content with maps and an AI guide concept, instead of another static archive.',
     outcome: 'Live at umucocore.rw and in the Code for Impact Top 50. We presented it at the Code Hills 1001 graduation on 9 October 2026, it was selected for the official Product Refinement Phase, and the team joined the White Digital Space NTS Talent Network. Its mobile app, CodeHills, is now on Google Play.',
     team: 'Mutimutuje Hope, Shimirwa Teta Sonia, Nancy Mizero, Isingizwe Kwizera Blaise, Isezerano Forever Hyacinthe and Aubierge Umurerwa (Team Eclat)',
-    mentor: 'Irasubiza Saly Nelson, with Alisia Habibi and Margo Lorusso',
+    mentor: 'Irasubiza Saly Nelson, with Alisia Habibi, Margo Lorusso and Benilde Mukashema',
   },
   codehills: {
     ctx: 'Team Eclat · UmucoCore · Rwandan Code Hills 1001',
@@ -301,7 +301,7 @@ const STORIES = {
     decision: 'Bring stories, places to explore, local creations to shop and business ideas into one free mobile app.',
     outcome: 'Live on Google Play, free to download. A proud milestone in the UmucoCore journey.',
     team: 'Mutimutuje Hope, Shimirwa Teta Sonia, Nancy Mizero, Isingizwe Kwizera Blaise, Isezerano Forever Hyacinthe and Aubierge Umurerwa',
-    mentor: 'Irasubiza Saly Nelson, with Alisia Habibi and Margo Lorusso',
+    mentor: 'Irasubiza Saly Nelson, with Alisia Habibi, Margo Lorusso and Benilde Mukashema',
   },
   heringress: {
     ctx: 'Technovation 2026 · Team Dev Girls',
