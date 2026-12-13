@@ -773,9 +773,19 @@ html:not(.has-cursor) .b-bubble { display: none; }
 [data-theme="dark"] .bird .b-back { fill: #5a2a31; }
 [data-theme="dark"] .bird .w-near { fill: #74343e; }
 [data-theme="dark"] .bird .w-far { fill: #4a1f25; }
-.fly { width: 22px; height: 18px; margin: -9px 0 0 -11px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.12)); }
-.fly .fw { transform-box: view-box; transform-origin: 20px 16px; animation: flutter .16s ease-in-out infinite alternate; }
-.fly .fw.r { animation-delay: -.01s; }
+.perch { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.fly { position: absolute; width: 30px; height: 24px; margin: -12px 0 0 -15px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)); }
+.fly-0 { left: 94%; top: 9%; rotate: 28deg; }
+.fly-1 { left: 3%; top: 63%; rotate: -34deg; width: 24px; height: 19px; }
+.fly-2 { left: 80%; top: 97%; rotate: 12deg; width: 26px; height: 21px; }
+/* resting: wings open and close slowly, now and then */
+.fly .fw { transform-box: view-box; transform-origin: 20px 16px; animation: rest 3.6s ease-in-out infinite; }
+@keyframes rest { 0%, 55%, 100% { transform: scaleX(1); } 65% { transform: scaleX(.22); } 75% { transform: scaleX(.9); } 83% { transform: scaleX(.3); } }
+/* a hover on the photo makes them flutter, as if about to take off */
+.portrait:hover .fly .fw { animation: flutter .15s ease-in-out infinite alternate; }
+.portrait:hover .fly { translate: 0 -4px; transition: translate .3s ease; }
+.fly { transition: translate .5s ease; }
+@media (prefers-reduced-motion: reduce) { .fly .fw, .portrait:hover .fly .fw { animation: none; } }
 .fly .fw path { stroke: rgba(30,8,12,.55); stroke-width: .7; }
 .fly .fw circle { fill: #fff; opacity: .9; }
 .fly .f-body { fill: #1f0c0f; }
@@ -785,7 +795,7 @@ html:not(.has-cursor) .b-bubble { display: none; }
 .fly-2 .fore { fill: #f6f1ee; } .fly-2 .hind { fill: #e6dcd8; }
 .fly-2 .fw circle { fill: #722f37; }
 @keyframes flutter { 0% { transform: scaleX(1); } 100% { transform: scaleX(.18); } }
-@media (max-width: 600px) { .bird { width: 36px; height: 26px; } .fly { width: 17px; height: 14px; } }
+@media (max-width: 600px) { .bird { width: 36px; height: 26px; } .fly { scale: .8; } }
 
 /* ---------- phones: the projects become a swipeable deck, with a little road that tracks where you are ---------- */
 .road.deck { width: 100vw; margin-left: calc(50% - 50vw); height: auto !important; margin-top: 10px; }
