@@ -115,7 +115,63 @@ for (const k in CHAPTERS) {
   road.appendChild(el); signs[k] = el;
 }
 
+// ---------- on phones the road becomes a swipeable deck, with a little road that tracks where you are ----------
+const deckQ = matchMedia('(max-width: 699px)');
+const mini = document.createElement('div');
+mini.className = 'deck-road'; mini.hidden = true;
+mini.innerHTML = `<button class="dk-btn dk-prev" type="button" aria-label="previous project">←</button>
+  <div class="dk-track" aria-hidden="true"><span class="dk-lane"></span><span class="dk-fill"></span><span class="dk-pins"></span><span class="dk-car"></span></div>
+  <button class="dk-btn dk-next" type="button" aria-label="next project">→</button>
+  <p class="dk-count" aria-live="polite"></p>`;
+road.after(mini);
+const list = road.querySelector('.projects');
+const dkPins = mini.querySelector('.dk-pins'), dkFill = mini.querySelector('.dk-fill'), dkCar = mini.querySelector('.dk-car'), dkCount = mini.querySelector('.dk-count');
+let deckVis = [], deckAt = -1;
+function deckIndex() {
+  const mid = list.scrollLeft + list.clientWidth / 2;
+  let best = 0, bd = Infinity;
+  deckVis.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+function deckUpdate() {
+  if (!road.classList.contains('deck') || !deckVis.length) return;
+  const i = deckIndex(), n = deckVis.length, f = n > 1 ? i / (n - 1) : 1;
+  dkFill.style.width = `calc(22px + ${f} * (100% - 22px))`; dkCar.style.left = `calc(11px + ${f} * (100% - 22px))`;
+  [...dkPins.children].forEach((p, k) => p.classList.toggle('hit', k <= i));
+  if (i === deckAt) return;
+  deckAt = i;
+  deckVis.forEach((c, k) => c.classList.toggle('cur', k === i));
+  const c = deckVis[i];
+  dkCount.textContent = `${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')} · ${c.querySelector('.when')?.textContent || CHAPTERS[c.dataset.chapter] || ''}`;
+  mini.querySelector('.dk-prev').disabled = i === 0; mini.querySelector('.dk-next').disabled = i === n - 1;
+}
+function deckGo(i) {
+  const c = deckVis[Math.max(0, Math.min(deckVis.length - 1, i))]; if (!c) return;
+  list.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - list.clientWidth / 2, behavior: reduce ? 'auto' : 'smooth' });
+}
+mini.querySelector('.dk-prev').addEventListener('click', () => deckGo(deckIndex() - 1));
+mini.querySelector('.dk-next').addEventListener('click', () => deckGo(deckIndex() + 1));
+dkPins.addEventListener('click', e => { const p = e.target.closest('i'); if (p) deckGo(+p.dataset.i); });
+mini.querySelector('.dk-track').addEventListener('click', e => { if (e.target.closest('i')) return; const r = e.currentTarget.getBoundingClientRect(); deckGo(Math.round((e.clientX - r.left) / r.width * (deckVis.length - 1))); });
+let dkRaf = 0; list.addEventListener('scroll', () => { cancelAnimationFrame(dkRaf); dkRaf = requestAnimationFrame(deckUpdate); }, { passive: true });
+function layoutDeck() {
+  stops = []; roadLen = 0;
+  Object.values(signs).forEach(el => { el.hidden = true; });
+  road.style.height = '';
+  cards.forEach(c => { c.style.left = c.style.top = c.style.width = ''; c.dataset.side = ''; c.classList.add('in'); });
+  deckVis = cards.filter(c => !c.hidden);
+  dkPins.innerHTML = deckVis.map((c, i) => `<i data-i="${i}" title="${c.querySelector('.name').textContent.trim()}"></i>`).join('');
+  dkPins.style.setProperty('--n', deckVis.length);
+  mini.hidden = false; deckAt = -1;
+  list.scrollLeft = 0;
+  deckUpdate();
+}
+
 function layoutRoad() {
+  const deck = deckQ.matches;
+  road.classList.toggle('deck', deck);
+  if (deck) { layoutDeck(); return; }
+  mini.hidden = true; cards.forEach(c => c.classList.remove('cur'));
   const W = road.clientWidth, wide = W >= 700;
   const rw = parseFloat(getComputedStyle(road).getPropertyValue('--rw')) || 56;
   // the road runs down the middle on wide screens (cards take turns on each side), down the left on phones
@@ -498,7 +554,8 @@ async function copyEmail() {
 }
 function showCard(c) {
   if (c.hidden) setFilter('all');
-  c.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  if (road.classList.contains('deck')) { road.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); deckGo(deckVis.indexOf(c)); }
+  else c.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
   c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1800);
 }
 const ITEMS = [
