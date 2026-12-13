@@ -759,20 +759,37 @@ html:not(.has-cursor) .b-bubble { display: none; }
 /* ---------- a swallow and its butterflies, flying around ---------- */
 .sky { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
 .bird, .fly { position: absolute; left: 0; top: 0; will-change: transform; }
-.bird { width: 46px; height: 33px; margin: -16px 0 0 -23px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.12)); }
+.bird { width: 50px; height: 42px; margin: -21px 0 0 -25px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.10)); }
 .bird svg, .fly svg { width: 100%; height: 100%; overflow: visible; display: block; }
-.bird .b-back { fill: #2a1014; }
-.bird .w-near { fill: #3d151b; }
-.bird .w-far { fill: #1c0a0d; opacity: .85; }
-.bird .b-belly { fill: #f3ece9; }
-.bird .b-throat { fill: #9b3a46; }
-.bird .b-eye { fill: #000; }
-.bird .glide { display: none; }
-.bird.glide .glide { display: inline; }
-.bird.glide .flap, .bird.glide .w-far { display: none; }
-[data-theme="dark"] .bird .b-back { fill: #5a2a31; }
-[data-theme="dark"] .bird .w-near { fill: #74343e; }
-[data-theme="dark"] .bird .w-far { fill: #4a1f25; }
+/* a round peach bird: flying, landing, and standing to sing */
+.bird .body { fill: #f2a36c; }
+.bird .belly { fill: #f8c294; }
+.bird .tail, .bird .wing { fill: #a8493b; }
+.bird .wing2 { fill: #c4614c; }
+.bird .beak, .bird .dot { fill: #3a2420; }
+.bird .mouth { fill: #c0414e; }
+.bird .eye { fill: none; stroke: #3a2420; stroke-width: 1.3; stroke-linecap: round; }
+.bird .leg { fill: none; stroke: #d9837e; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.bird .sp { fill: none; stroke: #c9b8b2; stroke-width: 1.2; stroke-linecap: round; }
+.bird .shadow { fill: #e9c4ad; opacity: .55; }
+.bird .cheek { fill: #ec8a7a; opacity: .45; }
+.bird .pose-land, .bird .pose-stand { display: none; }
+.bird.landing .pose-fly, .bird.perched .pose-fly { display: none; }
+.bird.landing .pose-land, .bird.perched.touch .pose-land { display: inline; }
+.bird.perched:not(.touch) .pose-stand { display: inline; }
+.bird.perched.touch .pose-stand { display: none; }
+/* singing: a little bob, the beak opens, music notes float up */
+.bird .mouth { opacity: 0; }
+.bird.sing .mouth { animation: sing-mouth .6s ease-in-out infinite; }
+.bird.sing .pose-stand { animation: sing-bob .6s ease-in-out infinite; transform-box: view-box; transform-origin: 30px 48px; }
+@keyframes sing-mouth { 0%, 100% { opacity: 0; } 40%, 60% { opacity: 1; } }
+@keyframes sing-bob { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.96) rotate(-2deg); } }
+.bird .note { position: absolute; left: 70%; top: -6px; font: 600 14px/1 system-ui, sans-serif; color: #3a2420; opacity: 0; pointer-events: none; }
+[data-theme="dark"] .bird .note { color: #f8c294; }
+.bird .note.n2 { left: 88%; top: 4px; font-size: 12px; }
+.bird.sing .note { animation: note-up 1.8s ease-out infinite; }
+.bird.sing .note.n2 { animation-delay: .9s; }
+@keyframes note-up { 0% { opacity: 0; translate: 0 6px; } 20% { opacity: 1; } 100% { opacity: 0; translate: 8px -16px; } }
 .perch { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 .fly { position: absolute; width: 30px; height: 24px; margin: -12px 0 0 -15px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)); }
 .fly-0 { left: 94%; top: 9%; rotate: 28deg; }
@@ -795,7 +812,7 @@ html:not(.has-cursor) .b-bubble { display: none; }
 .fly-2 .fore { fill: #f6f1ee; } .fly-2 .hind { fill: #e6dcd8; }
 .fly-2 .fw circle { fill: #722f37; }
 @keyframes flutter { 0% { transform: scaleX(1); } 100% { transform: scaleX(.18); } }
-@media (max-width: 600px) { .bird { width: 36px; height: 26px; } .fly { scale: .8; } }
+@media (max-width: 600px) { .bird { width: 40px; height: 34px; margin: -17px 0 0 -20px; } .fly { scale: .8; } }
 
 /* ---------- phones: the projects become a swipeable deck, with a little road that tracks where you are ---------- */
 .road.deck { width: 100vw; margin-left: calc(50% - 50vw); height: auto !important; margin-top: 10px; }
