@@ -22,7 +22,7 @@
     W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(Math.min(170, (W * H) / (W < 700 ? 9000 : 7500)));
+    const n = Math.round(Math.min(80, (W * H) / (W < 700 ? 18000 : 15000)));
     dots = Array.from({ length: n }, () => {
       const z = Math.random() ** 1.6;                 // depth: most far away, a few close
       const d = { hx: Math.random() * W, hy: Math.random() * H, z, r: 0.7 + z * 2, ph: Math.random() * 6.3, vx: 0, vy: 0 };
@@ -71,13 +71,12 @@
     }
     // constellation: threads from the pointer to the dots it is pushing
     ctx.lineWidth = 1;
-    for (const d of dots) {
-      const dist = Math.hypot(d.x - m.x, d.y - m.y);
-      if (dist < 170) {
-        ctx.strokeStyle = `rgba(${theme.wine},${((1 - dist / 170) * 0.45).toFixed(3)})`;
+    // only a few, short and faint, so the background stays calm
+    dots.map(d => [d, Math.hypot(d.x - m.x, d.y - m.y)]).filter(([, dist]) => dist < 120)
+      .sort((a, b) => a[1] - b[1]).slice(0, 5).forEach(([d, dist]) => {
+        ctx.strokeStyle = `rgba(${theme.wine},${((1 - dist / 120) * 0.22).toFixed(3)})`;
         ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(d.x, d.y); ctx.stroke();
-      }
-    }
+      });
     for (const d of dots) {
       const near = Math.hypot(d.x - m.x, d.y - m.y) < 170;
       ctx.fillStyle = near ? `rgba(${theme.wine},.9)` : `rgba(${theme.dot},${(0.12 + d.z * 0.3).toFixed(3)})`;
