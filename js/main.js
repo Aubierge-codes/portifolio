@@ -334,10 +334,11 @@ const STORIES = {
     outcome: 'A live AI-powered recruitment product with its own backend.',
   },
   'baza-rmb': {
-    ctx: 'Team lead · Rwanda Mining Week 2026 · Rwanda Coding Academy team',
+    ctx: 'Team lead · Team Eclat · Rwanda Mining Week 2026 · Rwanda Coding Academy',
     sum: 'A chatbot that answers questions about Rwanda’s mining sector from real documents.',
     problem: 'Public information exists, but it sits in documents that are hard to search for someone who just needs an answer.',
-    part: 'I led the team and was its link to our instructors, keeping everyone aligned with their guidance. I was also a full-stack developer and worked on the AI: the grounded-answer chatbot, its widget, API and admin portal.',
+    part: 'I led the team and was its link to our instructors, keeping everyone aligned with their guidance. I was also a full-stack developer and worked on the AI: the grounded-answer chatbot, its widget, API and admin portal. And I pitched it on stage at Rwanda Mining Week.',
+    team: 'Eclat. Aubierge Umurerwa (team lead, full-stack, AI and pitch), Nancy Mizero (frontend), Shimirwa Teta Sonia (backend), Isingizwe Kwizera Blaise (design), Isezerano Forever Hyacinthe (AI / RAG engineer) and Mutimutuje Hope (cybersecurity)',
     decision: 'Grounded answers with guardrails: emergencies are handled by rules first, legal interpretation is declined and routed to a person, and weak matches get “I don’t have that yet”.',
     outcome: 'An embeddable widget, a grounded-answer API, case tracking and an admin portal, with end-to-end checks for the demo scenarios. Presented and demoed live at Rwanda Mining Week 2026 (9–11 December, Kigali Convention Centre).',
   },
