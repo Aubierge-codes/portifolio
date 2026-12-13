@@ -98,6 +98,8 @@ cards.forEach(c => {
   st.setAttribute('aria-label', 'built with ' + techList(st.textContent).join(', '));
   st.innerHTML = techList(st.textContent).map(techChip).join('');
 });
+// the smaller builds under the road get the same chips
+document.querySelectorAll('.side-builds .sb-stack').forEach(st => { st.dataset.stack = st.textContent; st.setAttribute('aria-label', 'built with ' + techList(st.textContent).join(', ')); st.innerHTML = techList(st.textContent).map(techChip).join(''); });
 // the "what i build with" list gets the same logos
 document.querySelectorAll('.tools .pill').forEach(p => { const ic = techIcon(p.textContent); if (ic) { p.classList.add('tech'); p.innerHTML = ic + `<span>${p.innerHTML}</span>`; } });
 const car = rsvg.querySelector('.car');
