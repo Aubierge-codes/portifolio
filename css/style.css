@@ -756,27 +756,68 @@ html:not(.has-cursor) .b-bubble { display: none; }
 .side-builds .sb-stack .tech span { color: inherit; font-size: inherit; line-height: inherit; }
 .side-builds .sb-when { margin-top: auto; padding-top: 8px; }
 
-/* ---------- a simple bird and its butterflies, flying around ---------- */
+/* ---------- a swallow and its butterflies, flying around ---------- */
 .sky { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
 .bird, .fly { position: absolute; left: 0; top: 0; will-change: transform; }
-.bird { width: 38px; height: 26px; margin: -13px 0 0 -19px; }
+.bird { width: 46px; height: 33px; margin: -16px 0 0 -23px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.12)); }
 .bird svg, .fly svg { width: 100%; height: 100%; overflow: visible; display: block; }
-.bird .b-body { fill: #722f37; }
-.bird .w-front path { fill: #8f3d47; }
-.bird .w-back path { fill: #4a1c22; }
-[data-theme="dark"] .bird .b-body { fill: #c0566a; }
-[data-theme="dark"] .bird .w-front path { fill: #d7798a; }
-[data-theme="dark"] .bird .w-back path { fill: #8f3d47; }
-.bird .w-front, .bird .w-back { transform-box: view-box; transform-origin: 28px 21px; animation: flap-w .32s ease-in-out infinite alternate; }
-.bird .w-back { animation-delay: -.04s; }
-.bird.glide .w-front, .bird.glide .w-back { animation-play-state: paused; }
-@keyframes flap-w { from { transform: scaleY(1); } to { transform: scaleY(-.55); } }
-.fly { width: 18px; height: 15px; margin: -7px 0 0 -9px; opacity: .9; }
-.fly .fw { transform-box: view-box; transform-origin: 15px 12px; animation: flutter .18s ease-in-out infinite alternate; }
-.fly .fw.r { animation-delay: -.09s; }
-.fly-0 .fw path { fill: #c0566a; }
-.fly-1 .fw path { fill: #e8a0ac; }
-.fly-2 .fw path { fill: #722f37; }
-[data-theme="dark"] .fly-2 .fw path { fill: #f3c4cc; }
-@keyframes flutter { from { transform: scaleX(1); } to { transform: scaleX(.25); } }
-@media (max-width: 600px) { .bird { width: 30px; height: 21px; } .fly { width: 14px; height: 12px; } }
+.bird .b-back { fill: #2a1014; }
+.bird .w-near { fill: #3d151b; }
+.bird .w-far { fill: #1c0a0d; opacity: .85; }
+.bird .b-belly { fill: #f3ece9; }
+.bird .b-throat { fill: #9b3a46; }
+.bird .b-eye { fill: #000; }
+.bird .glide { display: none; }
+.bird.glide .glide { display: inline; }
+.bird.glide .flap, .bird.glide .w-far { display: none; }
+[data-theme="dark"] .bird .b-back { fill: #5a2a31; }
+[data-theme="dark"] .bird .w-near { fill: #74343e; }
+[data-theme="dark"] .bird .w-far { fill: #4a1f25; }
+.fly { width: 22px; height: 18px; margin: -9px 0 0 -11px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.12)); }
+.fly .fw { transform-box: view-box; transform-origin: 20px 16px; animation: flutter .16s ease-in-out infinite alternate; }
+.fly .fw.r { animation-delay: -.01s; }
+.fly .fw path { stroke: rgba(30,8,12,.55); stroke-width: .7; }
+.fly .fw circle { fill: #fff; opacity: .9; }
+.fly .f-body { fill: #1f0c0f; }
+.fly .f-ant { fill: none; stroke: #1f0c0f; stroke-width: .6; stroke-linecap: round; }
+.fly-0 .fore { fill: #9b3a46; } .fly-0 .hind { fill: #c0566a; }
+.fly-1 .fore { fill: #e7a6b0; } .fly-1 .hind { fill: #f3c9cf; }
+.fly-2 .fore { fill: #f6f1ee; } .fly-2 .hind { fill: #e6dcd8; }
+.fly-2 .fw circle { fill: #722f37; }
+@keyframes flutter { 0% { transform: scaleX(1); } 100% { transform: scaleX(.18); } }
+@media (max-width: 600px) { .bird { width: 36px; height: 26px; } .fly { width: 17px; height: 14px; } }
+
+/* ---------- phones: the projects become a swipeable deck, with a little road that tracks where you are ---------- */
+.road.deck { width: 100vw; margin-left: calc(50% - 50vw); height: auto !important; margin-top: 10px; }
+.road.deck .road-svg, .road.deck .sign { display: none; }
+.road.deck .projects {
+  display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; padding: 10px 12vw 16px; scrollbar-width: none;
+}
+.road.deck .projects::-webkit-scrollbar { display: none; }
+.road.deck .projects li {
+  position: relative; left: auto; top: auto; width: auto; flex: 0 0 76vw; scroll-snap-align: center;
+  opacity: .5; transform: scale(.93); transition: opacity .35s ease, transform .35s ease, border-color .2s;
+}
+.road.deck .projects li.cur { opacity: 1; transform: none; }
+.road.deck .projects li[hidden] { display: none; }
+.deck-road { display: grid; grid-template-columns: 38px 1fr 38px; align-items: center; gap: 10px; margin: 4px 0 0; }
+.deck-road[hidden] { display: none; }
+.dk-btn {
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line, rgba(0,0,0,.15));
+  background: var(--card, transparent); color: var(--ink); font: inherit; font-size: 16px; cursor: pointer;
+}
+.dk-btn:disabled { opacity: .3; }
+.dk-btn:not(:disabled):active { background: #722f37; color: #fff; border-color: #722f37; }
+.dk-track { position: relative; height: 22px; border-radius: 11px; background: var(--ink); cursor: pointer; }
+.dk-lane { position: absolute; left: 10px; right: 10px; top: 50%; height: 2px; margin-top: -1px;
+  background: repeating-linear-gradient(90deg, var(--bg) 0 8px, transparent 8px 16px); opacity: .7; }
+.dk-fill { position: absolute; left: 0; top: 0; bottom: 0; min-width: 22px; border-radius: 11px; background: #722f37; transition: width .3s ease; }
+.dk-pins { position: absolute; inset: 0 11px; display: flex; justify-content: space-between; align-items: center; }
+.dk-pins i { width: 6px; height: 6px; border-radius: 50%; background: var(--bg); opacity: .55; position: relative; }
+.dk-pins i::after { content: ""; position: absolute; inset: -8px -3px; }
+.dk-pins i.hit { opacity: 1; }
+.dk-car { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
+  background: #fff; border: 3px solid #722f37; box-sizing: border-box; transition: left .3s ease; left: 11px; }
+.dk-count { grid-column: 1 / -1; margin: 2px 0 0; text-align: center; font-size: 13px; letter-spacing: .04em; opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .road.deck .projects li, .dk-fill, .dk-car { transition: none; } }
