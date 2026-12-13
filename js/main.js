@@ -311,7 +311,7 @@ const STORIES = {
     part: 'Full-stack development and AI interaction design.',
     decision: 'An AI assistant that guides, instead of another static list.',
     outcome: 'Technovation 2026 Semifinalist, which led to my role as Technovation Ambassador for the 2026–2027 challenge.',
-    team: 'Mutimutuje Hope Nancy Mizero, Shimirwa Teta Sonia and Aubierge Umurerwa',
+    team: 'Mutimutuje Hope, Nancy Mizero, Shimirwa Teta Sonia and Aubierge Umurerwa',
     mentor: 'Hilaire Hatangimbabazi',
   },
   'zero-bite': {
