@@ -45,29 +45,30 @@
   }, { passive: true });
   // on phones there is no cursor, so it follows the last touch and otherwise drifts near the top
   if (!fine) addEventListener('touchstart', e => { const t = e.touches[0]; m.x = t.clientX; m.y = t.clientY; m.t = performance.now(); }, { passive: true });
-  const b = { x: -60, y: H * 0.2, vx: 0, vy: 0, face: 1, orbit: 0 };
+  const b = { x: -60, y: H * 0.2, vx: 0, vy: 0, face: 1, tx: W * 0.5, ty: H * 0.3 };
+  // it keeps flying freely: each new waypoint is picked somewhere around the cursor, so it drifts along with it
+  const pick = () => {
+    const a = Math.random() * 6.283, r = 120 + Math.random() * 180;
+    b.tx = m.x + Math.cos(a) * r; b.ty = m.y - 40 + Math.sin(a) * r * 0.6;
+  };
 
-  let last = performance.now();
+  let glide = 0, last = performance.now();
   (function frame(now) {
     const dt = Math.min(2.5, (now - last) / 16.7); last = now;
-    const idle = now - m.t > 900;
-    if (idle) b.orbit += 0.012 * dt;
-    // a spot just behind and above the cursor, so the bird never covers what you point at
-    const back = Math.hypot(m.vx, m.vy) > 1 ? Math.atan2(m.vy, m.vx) : 0;
-    let tx = m.x - Math.cos(back) * 70, ty = m.y - 50 - Math.sin(back) * 30;
-    if (idle) { tx = m.x + Math.cos(b.orbit) * 90; ty = m.y - 60 + Math.sin(b.orbit) * 34; }
-    // never fly across the photo: wait just above it instead
+    if (Math.hypot(b.tx - b.x, b.ty - b.y) < 50 || Math.hypot(b.tx - m.x, b.ty - m.y) > 340) pick();
+    let tx = b.tx, ty = b.ty;
+    // never fly across the photo: go over it instead
     if (portrait) {
       const r = portrait.getBoundingClientRect();
-      if (tx > r.left - 30 && tx < r.right + 30 && ty > r.top - 20 && ty < r.bottom + 20) ty = r.top - 34;
+      if (tx > r.left - 30 && tx < r.right + 30 && ty > r.top - 20 && ty < r.bottom + 20) ty = b.ty = r.top - 40;
     }
     tx = Math.max(20, Math.min(W - 20, tx)); ty = Math.max(20, Math.min(H - 20, ty));
-    const dx = tx - b.x, dy = ty - b.y;
-    b.vx += (dx * 0.012 - b.vx * 0.09) * dt; b.vy += (dy * 0.012 - b.vy * 0.09) * dt;
+    const dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy) || 1, speed = W < 600 ? 2.2 : 3;
+    b.vx += (dx / d * speed - b.vx) * 0.03 * dt; b.vy += (dy / d * speed - b.vy) * 0.03 * dt;
     b.x += b.vx * dt; b.y += b.vy * dt + Math.sin(now / 420) * 0.2;
     if (Math.abs(b.vx) > 0.35) b.face = b.vx > 0 ? 1 : -1;
-    const sp = Math.hypot(b.vx, b.vy);
-    bird.classList.toggle('glide', sp < 2.2 && !idle);   // a slow drift is a glide; flapping to keep up or to circle
+    if (glide > 0) glide -= dt; else if (Math.random() < 0.005 && Math.abs(b.vy) < 0.9) glide = 50 + Math.random() * 50;
+    bird.classList.toggle('glide', glide > 0);   // glides now and then when flying level
     const tilt = Math.max(-20, Math.min(20, b.vy * 6)) * b.face;
     bird.style.transform = `translate(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px) scaleX(${b.face}) rotate(${tilt.toFixed(1)}deg)`;
     requestAnimationFrame(frame);
