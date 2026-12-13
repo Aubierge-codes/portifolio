@@ -292,7 +292,7 @@ const STORIES = {
     part: 'I led the UmucoCore team, and I was a full-stack developer who also worked on the AI. I built a multilingual cultural platform (EN · RW · FR): I joined the visitor experiences into one app with server-side access control and plans, and ran a security audit: verified Google sign-in tokens, limited OTP attempts and locked admin-only routes.',
     decision: 'Pair structured cultural content with maps and an AI guide concept, instead of another static archive.',
     outcome: 'Live at umucocore.rw and in the Code for Impact Top 50. We presented it at the Code Hills 1001 graduation on 9 October 2026, it was selected for the official Product Refinement Phase, and the team joined the White Digital Space NTS Talent Network. Its mobile app, CodeHills, is now on Google Play.',
-    team: 'Mutimutuje Hope, Shimirwa Teta Sonia, Nancy Mizero, Isingizwe Kwizera Blaise, Isezerano Forever Hyacinthe and Aubierge Umurerwa (Team Eclat)',
+    team: 'Mutimutuje Hope, Shimirwa Teta Sonia, Mizero Nancy Stella, Isingizwe Kwizera Blaise, Isezerano Forever Hyacinthe and Aubierge Umurerwa (Team Eclat)',
     mentor: 'Irasubiza Saly Nelson, with Alisia Habibi, Margo Lorusso and Benilde Mukashema',
   },
   codehills: {
@@ -301,8 +301,8 @@ const STORIES = {
     problem: 'Rwanda’s stories, places and local crafts are hard to find in one place, especially for young people on their phones.',
     part: 'Full-stack developer, and I worked on the AI, while leading the UmucoCore team that built it, from the first idea through refining, testing and preparing it for the Play Store.',
     decision: 'Bring stories, places to explore, local creations to shop and business ideas into one free mobile app.',
-    outcome: 'Live on Google Play, free to download. A proud milestone in the UmucoCore journey.',
-    team: 'Mutimutuje Hope, Shimirwa Teta Sonia, Nancy Mizero, Isingizwe Kwizera Blaise, Isezerano Forever Hyacinthe and Aubierge Umurerwa',
+    outcome: 'A mobile app, live on Google Play as CodeHillsApp and free to download. A proud milestone in the UmucoCore journey.',
+    team: 'Mutimutuje Hope, Shimirwa Teta Sonia, Mizero Nancy Stella, Isingizwe Kwizera Blaise, Isezerano Forever Hyacinthe and Aubierge Umurerwa',
     mentor: 'Irasubiza Saly Nelson, with Alisia Habibi, Margo Lorusso and Benilde Mukashema',
   },
   heringress: {
@@ -313,7 +313,7 @@ const STORIES = {
     part: 'Full-stack developer, and I worked on the AI: the whole app end to end, plus the AI interaction design.',
     decision: 'An AI assistant that guides, instead of another static list.',
     outcome: 'Technovation 2026 Semifinalist, which led to my role as Technovation Ambassador for the 2026–2027 challenge.',
-    team: 'Mutimutuje Hope, Nancy Mizero, Shimirwa Teta Sonia and Aubierge Umurerwa',
+    team: 'Mutimutuje Hope, Mizero Nancy Stella, Shimirwa Teta Sonia and Aubierge Umurerwa',
     mentor: 'Hilaire Hatangimbabazi',
   },
   'zero-bite': {
@@ -324,6 +324,7 @@ const STORIES = {
     decision: 'Link machine learning to real environmental data and a Raspberry Pi field station.',
     outcome: 'Systems work beyond the browser, without medical overclaims.',
     note: 'Zero Bite gives predictive environmental insights. It does not diagnose malaria or any other condition.',
+    team: 'Mutimutuje Hope, Shimirwa Teta Sonia, Mizero Nancy Stella and Aubierge Umurerwa',
   },
   gwiza: {
     ctx: 'Frontend + separate API',
@@ -332,15 +333,11 @@ const STORIES = {
     part: 'Full-stack developer, and I worked on the AI: frontend and backend across two repositories, plus the smart matching.',
     decision: 'Split the product into a frontend and a separate API.',
     outcome: 'A live AI-powered recruitment product with its own backend.',
+    team: 'Mutimutuje Hope, Mizero Nancy Stella, Shimirwa Teta Sonia and Aubierge Umurerwa',
   },
   'baza-rmb': {
-    ctx: 'Team lead · Team Eclat · Rwanda Mining Week 2026 · Rwanda Coding Academy',
-    sum: 'A chatbot that answers questions about Rwanda’s mining sector from real documents.',
-    problem: 'Public information exists, but it sits in documents that are hard to search for someone who just needs an answer.',
-    part: 'I led the team and was its link to our instructors, keeping everyone aligned with their guidance. I was also a full-stack developer and worked on the AI: the grounded-answer chatbot, its widget, API and admin portal. And I pitched it on stage at Rwanda Mining Week.',
-    team: 'Eclat. Aubierge Umurerwa (team lead, full-stack, AI and pitch), Nancy Mizero (frontend), Shimirwa Teta Sonia (backend), Isingizwe Kwizera Blaise (design), Isezerano Forever Hyacinthe (AI / RAG engineer) and Mutimutuje Hope (cybersecurity)',
-    decision: 'Grounded answers with guardrails: emergencies are handled by rules first, legal interpretation is declined and routed to a person, and weak matches get “I don’t have that yet”.',
-    outcome: 'An embeddable widget, a grounded-answer API, case tracking and an admin portal, with end-to-end checks for the demo scenarios. Presented and demoed live at Rwanda Mining Week 2026 (9–11 December, Kigali Convention Centre).',
+    ctx: 'Team lead · Rwanda Mining Week 2026 · Rwanda Coding Academy',
+    sum: 'An AI assistant for Rwanda’s mining sector, presented at Rwanda Mining Week 2026.',
   },
   'eco-girls': {
     ctx: 'Girl in Bloom Global Ambassador Program 2026 · Gender Avengers',
