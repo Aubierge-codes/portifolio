@@ -5,8 +5,6 @@ import sys
 import bpy
 from mathutils import Vector
 
-import utils.transport
-import utils.session
 files = sys.argv[sys.argv.index("--") + 1:]
 
 for path in files:
